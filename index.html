@@ -1,0 +1,3209 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <title>QualityFlow · Software Quality Engineering &amp; CI/CD Tour</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;600&display=swap" rel="stylesheet" />
+  <style>
+    *, *::before, *::after { box-sizing: border-box; }
+    html, body { height: 100%; margin: 0; }
+    body {
+      font-family: "Plus Jakarta Sans", system-ui, -apple-system, Segoe UI, sans-serif;
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+      overflow: hidden;
+    }
+
+    ::view-transition-old(root),
+    ::view-transition-new(root) {
+      mix-blend-mode: normal;
+      animation: none;
+    }
+
+    .qf-tour {
+      --display: "Barlow Condensed", "Arial Narrow", sans-serif;
+      --body: "Plus Jakarta Sans", system-ui, sans-serif;
+      --mono: "JetBrains Mono", ui-monospace, monospace;
+      --gold: #ecc298;
+      --noise: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+      position: fixed;
+      inset: 0;
+      overflow: hidden;
+      background-color: var(--bg);
+      color: var(--ink);
+      font-family: var(--body);
+      overscroll-behavior: none;
+      touch-action: none;
+      -webkit-tap-highlight-color: transparent;
+      user-select: none;
+    }
+
+    /* LIGHT THEME */
+    .qf-tour[data-theme="light"] {
+      color-scheme: light;
+      --bg: #f8faff;
+      --dot: rgba(4, 27, 77, 0.085);
+      --ink: #091536;
+      --ink-2: rgba(9, 21, 54, 0.65);
+      --edge: #c8d0e4;
+      --scrim: rgba(244, 247, 255, 0.62);
+      --world-blur: 8px;
+      --hud-bg: rgba(255, 255, 255, 0.86);
+      --hud-border: rgba(4, 27, 77, 0.11);
+      --hud-shadow: 0 10px 30px -18px rgba(4, 27, 77, 0.35);
+      --seg-bg: #eef2fa;
+      --seg-on: #ffffff;
+      --focus: #1d4ed8;
+
+      --cell-bg-root: #041b4d;
+      --cell-bg-product: #f4f7ff;
+      --cell-bg-actions: #f7f4ff;
+      --cell-bg-husky: #f1fbfd;
+      --cell-bg-arch: #f2fbf7;
+      --cell-border: rgba(4, 27, 77, 0.1);
+      --cell-shadow: 0 1px 2px rgba(4, 27, 77, 0.06), 0 12px 28px -18px rgba(4, 27, 77, 0.32);
+      --cell-shadow-hover: 0 2px 6px rgba(4, 27, 77, 0.08), 0 22px 36px -18px rgba(4, 27, 77, 0.44);
+
+      --trail-root: #041b4d;
+      --trail-product: #2563eb;
+      --trail-actions: #6d28d9;
+      --trail-husky: #0e7490;
+      --trail-arch: #047857;
+
+      --disc-root: #ecc298;
+      --disc-product: #1d4ed8;
+      --disc-actions: #6d28d9;
+      --disc-husky: #0e7490;
+      --disc-arch: #047857;
+    }
+
+    /* DARK THEME */
+    .qf-tour[data-theme="dark"] {
+      color-scheme: dark;
+      --bg: #070b1c;
+      --dot: rgba(255, 255, 255, 0.06);
+      --ink: #e8ecf9;
+      --ink-2: #9ba5c9;
+      --edge: #2c355e;
+      --scrim: rgba(2, 4, 12, 0.65);
+      --world-blur: 6px;
+      --hud-bg: rgba(12, 17, 38, 0.84);
+      --hud-border: rgba(255, 255, 255, 0.1);
+      --hud-shadow: 0 10px 30px -18px rgba(0, 0, 0, 0.85);
+      --seg-bg: rgba(255, 255, 255, 0.07);
+      --seg-on: rgba(255, 255, 255, 0.16);
+      --focus: #ecc298;
+
+      --cell-bg-root: #071947;
+      --cell-bg-product: #0d1938;
+      --cell-bg-actions: #161138;
+      --cell-bg-husky: #0b1c2d;
+      --cell-bg-arch: #0a1f21;
+      --cell-border: rgba(255, 255, 255, 0.09);
+      --cell-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.05), 0 14px 30px -18px rgba(0, 0, 0, 0.85);
+      --cell-shadow-hover: inset 0 1px 0 rgba(255, 255, 255, 0.09), 0 22px 40px -18px rgba(0, 0, 0, 0.95);
+
+      --trail-root: #ecc298;
+      --trail-product: #60a5fa;
+      --trail-actions: #a78bfa;
+      --trail-husky: #38d9e8;
+      --trail-arch: #34d399;
+
+      --disc-root: #ecc298;
+      --disc-product: #2563eb;
+      --disc-actions: #7c3aed;
+      --disc-husky: #0891b2;
+      --disc-arch: #059669;
+    }
+
+    .qf-tour :focus-visible { outline: 3px solid var(--focus); outline-offset: 3px; }
+
+    /* WING COLOR MAPPING */
+    .w-root { --wing: var(--trail-root); --disc: var(--disc-root); }
+    .w-product { --wing: var(--trail-product); --disc: var(--disc-product); }
+    .w-actions { --wing: var(--trail-actions); --disc: var(--disc-actions); }
+    .w-husky { --wing: var(--trail-husky); --disc: var(--disc-husky); }
+    .w-arch { --wing: var(--trail-arch); --disc: var(--disc-arch); }
+
+    /* BACKGROUND DOT GRID */
+    .tour-bg {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      background-image: radial-gradient(var(--dot) 1.2px, transparent 1.4px);
+      background-size: 24px 24px;
+    }
+
+    /* WORLD CANVAS */
+    .tour-world {
+      position: absolute;
+      top: 0;
+      left: 0;
+      transform-origin: 0 0;
+      will-change: transform, filter;
+    }
+
+    .chart-svg {
+      position: absolute;
+      top: 0;
+      left: 0;
+      overflow: visible;
+      pointer-events: none;
+    }
+
+    .edge {
+      fill: none;
+      stroke: var(--edge);
+      stroke-width: 2.5px;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+    }
+
+    .port { fill: var(--edge); }
+
+    .trail-seg {
+      fill: none;
+      stroke-width: 4.5px;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+      opacity: 0.92;
+    }
+
+    /* COMET & OVERLAY */
+    .tour-overlay {
+      position: absolute;
+      top: 0;
+      left: 0;
+      z-index: 2;
+      transform-origin: 0 0;
+      pointer-events: none;
+    }
+    .tour-overlay svg { overflow: visible; }
+
+    .preview-route {
+      fill: none;
+      stroke: var(--ink);
+      stroke-width: 3.5px;
+      stroke-linecap: round;
+      stroke-dasharray: 2 11;
+      opacity: 0.78;
+      animation: 0.9s linear infinite route-flow;
+    }
+    .preview-target {
+      fill: none;
+      stroke: var(--wing);
+      stroke-width: 3px;
+      stroke-dasharray: 8 8;
+      animation: 0.9s linear infinite route-flow;
+    }
+    @keyframes route-flow { to { stroke-dashoffset: -26px; } }
+
+    .release-pulse {
+      fill: none;
+      stroke: var(--comet, var(--ink));
+      stroke-width: 3px;
+      opacity: 0;
+    }
+
+    .comet { opacity: 0; }
+    .comet .tail {
+      fill: none;
+      stroke: var(--comet);
+      stroke-linecap: round;
+      stroke-linejoin: round;
+    }
+    .comet .t1 { stroke-width: 16px; opacity: 0.16; }
+    .comet .t2 { stroke-width: 8px; opacity: 0.44; }
+    .comet .t3 { stroke-width: 4.5px; }
+    .comet .head path { fill: var(--comet); }
+    .comet .head-glow { fill: var(--comet); opacity: 0.55; }
+
+    /* SCRIM */
+    .tour-scrim {
+      position: absolute;
+      inset: 0;
+      z-index: 2;
+      background: var(--scrim);
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    /* TREE CELLS */
+    .cell {
+      position: absolute;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 12px 16px;
+      border-radius: 16px;
+      border: 1px solid var(--cell-border);
+      background: var(--cell-bg-product);
+      color: var(--ink);
+      box-shadow: var(--cell-shadow);
+      font: inherit;
+      text-align: center;
+      cursor: pointer;
+      transition: translate 0.25s ease, box-shadow 0.25s ease, border-color 0.25s ease;
+    }
+    .cell.w-root {
+      background: var(--cell-bg-root);
+      color: #ffffff;
+      border: 2px solid rgba(236, 194, 152, 0.58);
+    }
+    .cell.w-product { background: var(--cell-bg-product); }
+    .cell.w-actions { background: var(--cell-bg-actions); }
+    .cell.w-husky { background: var(--cell-bg-husky); }
+    .cell.w-arch { background: var(--cell-bg-arch); }
+
+    .qf-tour[data-theme="dark"] .cell:not(.w-root):not(.filled) {
+      border-color: color-mix(in srgb, var(--wing) 30%, transparent);
+    }
+
+    .cell:hover {
+      box-shadow: var(--cell-shadow-hover);
+      border-color: color-mix(in srgb, var(--wing) 55%, transparent);
+      translate: 0 -3px;
+    }
+
+    .cell.filled {
+      color: #ffffff;
+      border-color: transparent;
+    }
+    .cell.filled.w-product { background: #1d4ed8; }
+    .cell.filled.w-actions { background: #5b21b6; }
+    .cell.filled.w-husky { background: #0e7490; }
+    .cell.filled.w-arch { background: #047857; }
+
+    .cell-disc {
+      width: 48px;
+      height: 48px;
+      border-radius: 50%;
+      flex: none;
+      display: grid;
+      place-items: center;
+      overflow: hidden;
+      background: var(--disc);
+      color: #ffffff;
+      box-shadow: 0 0 0 6px color-mix(in srgb, var(--disc) 15%, transparent);
+      transition: box-shadow 0.25s ease;
+    }
+    .cell:hover .cell-disc {
+      box-shadow: 0 0 0 9px color-mix(in srgb, var(--disc) 24%, transparent);
+    }
+    .cell-disc svg { width: 22px; height: 22px; }
+
+    .cell.w-root .cell-disc {
+      width: 58px;
+      height: 58px;
+      background: rgba(255, 255, 255, 0.12);
+      border: 2px solid var(--gold);
+      color: var(--gold);
+      box-shadow: none;
+    }
+    .cell.w-root .cell-disc svg { width: 28px; height: 28px; }
+
+    .cell.filled .cell-disc {
+      background: rgba(255, 255, 255, 0.16);
+      border: 2.5px solid rgba(255, 255, 255, 0.88);
+      box-shadow: 0 6px 18px rgba(0, 0, 0, 0.28);
+    }
+
+    .cell.r2 {
+      flex-direction: row;
+      justify-content: flex-start;
+      text-align: left;
+      gap: 14px;
+      padding: 14px 18px;
+    }
+    .cell.r2 .cell-disc {
+      width: 68px;
+      height: 68px;
+    }
+
+    .has-photo {
+      padding: 0;
+      background: linear-gradient(155deg, rgba(255, 255, 255, 0.92), color-mix(in srgb, var(--wing, var(--accent, #64748b)) 42%, #cbd5e1));
+    }
+    .disc-photo {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      object-position: center 18%;
+      transform: scale(1.14);
+      display: block;
+    }
+    .disc-photo.is-cutout {
+      object-position: center 10%;
+      transform: scale(1.06);
+    }
+
+    .cell-title { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+    .cell-pre {
+      font-size: 11.5px;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--ink-2);
+    }
+    .cell.w-root .cell-pre,
+    .cell.filled .cell-pre { color: rgba(255, 255, 255, 0.78); }
+
+    .cell-main { font-size: 19px; font-weight: 700; line-height: 1.15; }
+    .cell.r1 .cell-main,
+    .cell.r2 .cell-main {
+      font-family: var(--display);
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+    .cell.r1 { flex-direction: row; gap: 18px; padding: 16px 28px; text-align: left; }
+    .cell.r1 .cell-main { font-size: 50px; line-height: 0.94; }
+    .cell.r2 .cell-main { font-size: 27px; }
+    .cell.r2 .cell-sub {
+      font-size: 12.5px;
+      font-weight: 600;
+      opacity: 0.85;
+      margin-top: 2px;
+    }
+
+    .cell.r3 {
+      flex-direction: row;
+      justify-content: flex-start;
+      text-align: left;
+      gap: 12px;
+      padding: 10px 14px;
+    }
+    .cell.r3 .cell-disc {
+      width: 40px;
+      height: 40px;
+      box-shadow: 0 0 0 4px color-mix(in srgb, var(--disc) 14%, transparent);
+    }
+    .cell.r3 .cell-disc svg { width: 19px; height: 19px; }
+    .cell.r3 .cell-pre { font-size: 10.5px; }
+    .cell.r3 .cell-main { font-size: 15.5px; font-weight: 650; line-height: 1.22; }
+
+    .cell.is-active {
+      border-color: var(--wing);
+      box-shadow: 0 0 0 4px color-mix(in srgb, var(--wing) 28%, transparent), var(--cell-shadow-hover);
+    }
+    .cell.is-preview {
+      border-color: var(--wing);
+      box-shadow: 0 0 0 5px color-mix(in srgb, var(--wing) 32%, transparent), var(--cell-shadow-hover);
+    }
+    .cell.is-arrived::after {
+      content: "";
+      position: absolute;
+      inset: -3px;
+      border-radius: inherit;
+      border: 3px solid var(--wing);
+      pointer-events: none;
+      animation: 0.75s ease-out forwards ripple;
+    }
+    @keyframes ripple {
+      0% { opacity: 0.9; transform: scale(1); }
+      to { opacity: 0; transform: scale(1.16); }
+    }
+
+    /* TOP HUD */
+    .tour-top {
+      position: absolute;
+      top: 14px;
+      left: 14px;
+      right: 14px;
+      z-index: 6;
+      height: 56px;
+      padding: 0 10px 0 12px;
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      background: var(--hud-bg);
+      border: 1px solid var(--hud-border);
+      border-radius: 18px;
+      box-shadow: var(--hud-shadow);
+      backdrop-filter: blur(14px) saturate(1.2);
+      -webkit-backdrop-filter: blur(14px) saturate(1.2);
+    }
+    .brand { flex: 1; display: flex; align-items: center; gap: 10px; min-width: 0; }
+    .brand-mark {
+      font-family: var(--display);
+      background: var(--ink);
+      color: var(--bg);
+      border-radius: 11px;
+      padding: 6px 10px;
+      font-size: 20px;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      line-height: 1;
+    }
+    .brand-text { display: flex; flex-direction: column; min-width: 0; line-height: 1.2; }
+    .brand-text b { font-size: 14px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .brand-text span { font-size: 11.5px; color: var(--ink-2); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+    .seg {
+      display: inline-flex;
+      flex: none;
+      padding: 3px;
+      border-radius: 999px;
+      background: var(--seg-bg);
+      border: 1px solid var(--hud-border);
+    }
+    .seg button {
+      border: 0;
+      background: transparent;
+      color: var(--ink-2);
+      font: 600 12.5px var(--body);
+      padding: 7px 14px;
+      border-radius: 999px;
+      cursor: pointer;
+      transition: background-color 0.2s, color 0.2s, box-shadow 0.2s;
+    }
+    .seg button[aria-pressed="true"] {
+      background: var(--seg-on);
+      color: var(--ink);
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.14);
+    }
+
+    .top-actions { flex: 1; display: flex; justify-content: flex-end; gap: 6px; }
+    .icon-btn {
+      width: 40px;
+      height: 40px;
+      border-radius: 12px;
+      border: 1px solid var(--hud-border);
+      background: transparent;
+      color: var(--ink);
+      display: grid;
+      place-items: center;
+      cursor: pointer;
+      transition: background-color 0.2s, opacity 0.2s;
+    }
+    .icon-btn:hover:not(:disabled) { background: var(--seg-bg); }
+    .icon-btn:disabled { opacity: 0.35; cursor: default; }
+    .icon-btn svg { width: 18px; height: 18px; }
+
+    /* RIGHT PROGRESS RAIL */
+    .tour-rail {
+      position: absolute;
+      top: 50%;
+      right: 22px;
+      translate: 0 -50%;
+      z-index: 6;
+      display: flex;
+      flex-direction: column;
+      align-items: flex-end;
+      gap: 6px;
+    }
+    .tick {
+      position: relative;
+      width: 10px;
+      height: 10px;
+      padding: 0;
+      border-radius: 50%;
+      border: 1.5px solid color-mix(in srgb, var(--wing) 75%, transparent);
+      background: transparent;
+      cursor: pointer;
+      transition: transform 0.2s, background-color 0.2s, box-shadow 0.2s;
+    }
+    .tick.is-gap { margin-top: 10px; }
+    .tick.is-visited { background: var(--wing); }
+    .tick.is-current {
+      background: var(--wing);
+      box-shadow: 0 0 0 3px color-mix(in srgb, var(--wing) 26%, transparent);
+      transform: scale(1.48);
+    }
+    .tick-label {
+      position: absolute;
+      top: 50%;
+      right: 20px;
+      translate: 0 -50%;
+      white-space: nowrap;
+      padding: 4px 9px;
+      border-radius: 8px;
+      font-size: 11.5px;
+      font-weight: 600;
+      background: var(--hud-bg);
+      border: 1px solid var(--hud-border);
+      color: var(--ink);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.15s;
+    }
+    .tick.is-current .tick-label { transform-origin: 100%; scale: 0.675; }
+    .tick:hover .tick-label,
+    .tick:focus-visible .tick-label { opacity: 1; }
+
+    /* CARD LAYER (POP-OPEN SLIDE) */
+    .card-layer {
+      position: absolute;
+      inset: 0;
+      z-index: 4;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      padding: 82px 68px 20px;
+      pointer-events: none;
+      visibility: hidden;
+    }
+    .card-layer.is-live .card-stack { pointer-events: auto; }
+    .card-stack {
+      width: min(1080px, 100%);
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      pointer-events: none;
+    }
+
+    /* CARD PALETTES */
+    .qf-tour[data-theme="dark"] .pcard {
+      --dot-root: #ecc298;
+      --dot-product: #60a5fa;
+      --dot-actions: #a78bfa;
+      --dot-husky: #38d9e8;
+      --dot-arch: #34d399;
+      --blob-o: 0.55;
+      --grain-o: 0.2;
+      --chip-bg: rgba(255, 255, 255, 0.1);
+      --chip-border: rgba(255, 255, 255, 0.18);
+      --panel-bg: linear-gradient(160deg, rgba(255, 255, 255, 0.13), rgba(255, 255, 255, 0.03));
+      --ring: inset 0 1px 0 rgba(255, 255, 255, 0.15), inset 0 0 0 1px rgba(255, 255, 255, 0.08);
+      --lift: 0 40px 90px -30px rgba(0, 0, 0, 0.88);
+    }
+    .qf-tour[data-theme="dark"] .pcard.root {
+      --base1: #041b4d; --base2: #0d2b73; --accent: #ecc298; --text: #ffffff;
+      --motif: rgba(255, 255, 255, 0.25); --b1: #2558c4; --b2: #0a2a6e; --b3: rgba(236, 194, 152, 0.45);
+      --disc-bg: #ecc298; --disc-fg: #041b4d;
+    }
+    .qf-tour[data-theme="dark"] .pcard.product {
+      --base1: #0b1c48; --base2: #163b8a; --accent: #7cc0ff; --text: #ffffff;
+      --motif: rgba(255, 255, 255, 0.24); --b1: #2b6ef5; --b2: #0a205c; --b3: #4ea8ff;
+      --disc-bg: #7cc0ff; --disc-fg: #091d4a;
+    }
+    .qf-tour[data-theme="dark"] .pcard.actions {
+      --base1: #24104d; --base2: #4c2694; --accent: #c9b3ff; --text: #ffffff;
+      --motif: rgba(255, 255, 255, 0.24); --b1: #7e4cf0; --b2: #31166b; --b3: #a875eb;
+      --disc-bg: #c9b3ff; --disc-fg: #24104d;
+    }
+    .qf-tour[data-theme="dark"] .pcard.husky {
+      --base1: #07283b; --base2: #0f566b; --accent: #74e5f0; --text: #ffffff;
+      --motif: rgba(255, 255, 255, 0.24); --b1: #169ab3; --b2: #082338; --b3: #36c5d9;
+      --disc-bg: #74e5f0; --disc-fg: #07283b;
+    }
+    .qf-tour[data-theme="dark"] .pcard.arch {
+      --base1: #062b26; --base2: #0c594a; --accent: #6ee7b7; --text: #ffffff;
+      --motif: rgba(255, 255, 255, 0.24); --b1: #109c77; --b2: #06241f; --b3: #34d399;
+      --disc-bg: #6ee7b7; --disc-fg: #062b26;
+    }
+
+    .qf-tour[data-theme="light"] .pcard {
+      --dot-root: #041b4d;
+      --dot-product: #2563eb;
+      --dot-actions: #6d28d9;
+      --dot-husky: #0e7490;
+      --dot-arch: #047857;
+      --blob-o: 0.85;
+      --grain-o: 0.12;
+      --chip-bg: rgba(255, 255, 255, 0.78);
+      --chip-border: color-mix(in srgb, var(--text) 14%, transparent);
+      --panel-bg: linear-gradient(160deg, rgba(255, 255, 255, 0.94), rgba(255, 255, 255, 0.65));
+      --ring: inset 0 1px 0 #ffffff, inset 0 0 0 1px color-mix(in srgb, var(--halo) 28%, transparent);
+      --lift: 0 1px 2px rgba(4, 27, 77, 0.08), 0 14px 28px -12px rgba(4, 27, 77, 0.2), 0 50px 100px -28px var(--halo);
+    }
+    .qf-tour[data-theme="light"] .pcard.root {
+      --base1: #f3f5fb; --base2: #e3e8f6; --accent: #b08046; --text: #041b4d;
+      --motif: rgba(4, 27, 77, 0.22); --b1: #c5d2f2; --b2: #ffffff; --b3: #f2e0c4;
+      --disc-bg: #041b4d; --disc-fg: #ecc298; --halo: rgba(4, 27, 77, 0.36);
+    }
+    .qf-tour[data-theme="light"] .pcard.product {
+      --base1: #f1f6ff; --base2: #dee9ff; --accent: #1d4ed8; --text: #0a1f56;
+      --motif: rgba(29, 78, 216, 0.22); --b1: #bfd6ff; --b2: #ffffff; --b3: #cde1ff;
+      --disc-bg: #1d4ed8; --disc-fg: #ffffff; --halo: rgba(29, 78, 216, 0.34);
+    }
+    .qf-tour[data-theme="light"] .pcard.actions {
+      --base1: #f6f1ff; --base2: #e7dbfc; --accent: #6d28d9; --text: #1c0f3d;
+      --motif: rgba(109, 40, 217, 0.22); --b1: #d4bdfa; --b2: #ffffff; --b3: #ead3f8;
+      --disc-bg: #6d28d9; --disc-fg: #ffffff; --halo: rgba(109, 40, 217, 0.34);
+    }
+    .qf-tour[data-theme="light"] .pcard.husky {
+      --base1: #eef9fb; --base2: #d6eef3; --accent: #0e7490; --text: #062838;
+      --motif: rgba(14, 116, 144, 0.24); --b1: #b4e4ed; --b2: #ffffff; --b3: #cbe8f5;
+      --disc-bg: #0e7490; --disc-fg: #ffffff; --halo: rgba(14, 116, 144, 0.34);
+    }
+    .qf-tour[data-theme="light"] .pcard.arch {
+      --base1: #eefaf4; --base2: #d7f2e5; --accent: #047857; --text: #052e23;
+      --motif: rgba(4, 120, 87, 0.22); --b1: #b5ebd4; --b2: #ffffff; --b3: #cdeee4;
+      --disc-bg: #047857; --disc-fg: #ffffff; --halo: rgba(4, 120, 87, 0.34);
+    }
+
+    .card-frame {
+      --text-2: color-mix(in srgb, var(--text) 74%, transparent);
+      position: relative;
+      isolation: isolate;
+      color: var(--text);
+      user-select: text;
+      -webkit-user-select: text;
+    }
+
+    .card-shell {
+      position: absolute;
+      inset: 0;
+      z-index: 0;
+      border-radius: 28px;
+      overflow: hidden;
+      background: linear-gradient(155deg, var(--base1) 0%, var(--base1) 34%, var(--base2) 100%);
+      box-shadow: var(--lift);
+    }
+    .card-shell::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      z-index: 5;
+      border-radius: inherit;
+      box-shadow: var(--ring);
+      pointer-events: none;
+    }
+    .shell-face {
+      position: absolute;
+      inset: 0;
+      z-index: 6;
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    .blob {
+      position: absolute;
+      z-index: 0;
+      border-radius: 50%;
+      filter: blur(50px);
+      opacity: var(--blob-o);
+      translate: calc(var(--mx, 0) * 16px) calc(var(--my, 0) * 16px);
+      animation: 24s ease-in-out infinite alternate drift;
+    }
+    .blob.b1 { background: var(--b1); width: 380px; height: 380px; top: -120px; right: -90px; }
+    .blob.b2 { background: var(--b2); width: 420px; height: 420px; bottom: -190px; left: -160px; animation-duration: 30s; animation-direction: alternate-reverse; }
+    .blob.b3 { background: var(--b3); width: 260px; height: 260px; bottom: -120px; right: 18%; animation-duration: 20s; }
+    @keyframes drift {
+      0% { transform: translate(0, 0) scale(1); }
+      50% { transform: translate(-24px, 18px) scale(1.08); }
+      to { transform: translate(16px, -14px) scale(0.96); }
+    }
+
+    .grain {
+      position: absolute;
+      inset: 0;
+      z-index: 2;
+      pointer-events: none;
+      background-image: var(--noise);
+      opacity: var(--grain-o);
+      mix-blend-mode: overlay;
+    }
+
+    .accent-frame {
+      position: absolute;
+      inset: 10px;
+      z-index: 4;
+      border-radius: 20px;
+      border: 1px solid color-mix(in srgb, var(--accent) 34%, transparent);
+      pointer-events: none;
+    }
+
+    .card-content {
+      position: relative;
+      z-index: 1;
+      border-radius: 28px;
+      padding: 26px 34px;
+      overflow: clip;
+    }
+
+    .card-top { display: flex; align-items: center; gap: 12px; }
+    .card-disc {
+      width: 46px;
+      height: 46px;
+      border-radius: 50%;
+      flex: none;
+      display: grid;
+      place-items: center;
+      overflow: hidden;
+      background: var(--disc-bg);
+      color: var(--disc-fg);
+      border: 2px solid color-mix(in srgb, var(--accent) 55%, rgba(255, 255, 255, 0.6));
+      box-shadow: 0 0 0 5px color-mix(in srgb, var(--disc-bg) 18%, transparent);
+    }
+    .card-disc svg { width: 20px; height: 20px; }
+    .card-eyebrow {
+      font-size: 11.5px;
+      font-weight: 700;
+      letter-spacing: 0.16em;
+      text-transform: uppercase;
+      color: var(--text-2);
+    }
+    .card-counter {
+      margin-left: auto;
+      white-space: nowrap;
+      font-family: var(--display);
+      letter-spacing: 0.08em;
+      font-size: 18px;
+      font-weight: 600;
+      color: var(--text-2);
+    }
+    .card-counter b { color: var(--text); font-weight: 700; }
+
+    /* SLIDE BODY GRID */
+    .card-hero {
+      display: grid;
+      grid-template-columns: minmax(0, 1.12fr) minmax(300px, 0.88fr);
+      align-items: center;
+      gap: 28px;
+      margin-top: 16px;
+    }
+
+    .card-prefix {
+      font-size: 12.5px;
+      font-weight: 700;
+      letter-spacing: 0.15em;
+      text-transform: uppercase;
+      color: var(--accent);
+      margin-bottom: 5px;
+    }
+
+    .card-title {
+      font-family: var(--display);
+      text-transform: uppercase;
+      letter-spacing: 0.01em;
+      text-wrap: balance;
+      margin: 0;
+      font-size: clamp(34px, 4.1vw, 52px);
+      font-weight: 700;
+      line-height: 0.96;
+    }
+    .is-root .card-title { font-size: clamp(46px, 5.6vw, 70px); }
+
+    .card-bar {
+      width: 48px;
+      height: 3px;
+      border-radius: 2px;
+      background: var(--accent);
+      margin: 13px 0 11px;
+    }
+
+    .presenter-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 9px;
+      padding: 5px 12px 5px 6px;
+      border-radius: 999px;
+      background: var(--chip-bg);
+      border: 1px solid var(--chip-border);
+      font-size: 13px;
+      font-weight: 650;
+      color: var(--text);
+    }
+    .presenter-avatar {
+      width: 26px;
+      height: 26px;
+      border-radius: 50%;
+      overflow: hidden;
+      background: var(--disc-bg);
+      color: var(--disc-fg);
+      display: grid;
+      place-items: center;
+      font-size: 10.5px;
+      font-weight: 800;
+    }
+    .presenter-roll {
+      font-family: var(--mono);
+      font-size: 11.5px;
+      color: var(--accent);
+      padding-left: 4px;
+      border-left: 1px solid var(--chip-border);
+    }
+
+    .card-desc {
+      margin: 11px 0 0;
+      font-size: 14.5px;
+      line-height: 1.55;
+      color: var(--text-2);
+    }
+
+    .card-duties { margin-top: 15px; }
+    .card-duties ul {
+      list-style: none;
+      margin: 0;
+      padding: 0;
+      display: grid;
+      gap: 8px;
+    }
+    .card-duties li {
+      position: relative;
+      padding-left: 20px;
+      font-size: 14px;
+      line-height: 1.48;
+      color: color-mix(in srgb, var(--text) 92%, transparent);
+    }
+    .card-duties li::before {
+      content: "";
+      position: absolute;
+      left: 2px;
+      top: 0.56em;
+      width: 7px;
+      height: 7px;
+      border-radius: 1px;
+      background: var(--accent);
+      transform: rotate(45deg);
+    }
+
+    .card-takeaway {
+      margin-top: 14px;
+      padding: 11px 14px;
+      border-radius: 14px;
+      background: var(--chip-bg);
+      border: 1px solid color-mix(in srgb, var(--accent) 34%, transparent);
+      font-size: 13.5px;
+      font-weight: 600;
+      line-height: 1.4;
+    }
+    .card-takeaway small {
+      display: block;
+      font-size: 10px;
+      letter-spacing: 0.16em;
+      text-transform: uppercase;
+      color: var(--accent);
+      font-weight: 800;
+      margin-bottom: 3px;
+    }
+
+    /* RIGHT VISUAL + ANIMATED MOTIF */
+    .card-visual-wrap {
+      position: relative;
+      display: grid;
+      place-items: center;
+      min-height: 330px;
+    }
+
+    .motif {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      z-index: -1;
+      width: 760px;
+      height: 760px;
+      transform: translate(-50%, -50%);
+      translate: calc(var(--mx, 0) * -12px) calc(var(--my, 0) * -12px);
+      color: var(--motif);
+      pointer-events: none;
+      mask-image: radial-gradient(circle, #000 28%, transparent 68%);
+      -webkit-mask-image: radial-gradient(circle, #000 28%, transparent 68%);
+    }
+    .motif .particle { fill: var(--accent); stroke: none; }
+    .motif .hl { stroke: var(--accent); stroke-width: 1.6px; opacity: 0.8; }
+    .motif .pad { fill: var(--base2); }
+    .motif .pulse-dot { fill: var(--accent); stroke: none; }
+    .orbit { transform-box: view-box; transform-origin: 410px 410px; animation: 38s linear infinite spin; }
+    .orbit.o2 { animation-duration: 62s; animation-direction: reverse; }
+    .orbit.o3 { animation-duration: 26s; }
+    @keyframes spin { to { transform: rotate(360deg); } }
+    .ribbons { transform-box: view-box; transform-origin: 410px 410px; animation: 15s ease-in-out infinite alternate sway; }
+    @keyframes sway {
+      0% { transform: translateY(-12px) rotate(-2deg); }
+      to { transform: translateY(12px) rotate(2deg); }
+    }
+
+    .visual-panel {
+      position: relative;
+      z-index: 1;
+      width: 100%;
+      min-height: 315px;
+      border-radius: 22px;
+      border: 1px solid color-mix(in srgb, var(--accent) 42%, transparent);
+      background: var(--panel-bg);
+      box-shadow: 0 22px 44px -24px color-mix(in srgb, var(--text) 45%, transparent);
+      backdrop-filter: blur(8px);
+      padding: 18px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      overflow: hidden;
+    }
+    .vp-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      font-size: 10.5px;
+      font-weight: 800;
+      letter-spacing: 0.16em;
+      text-transform: uppercase;
+      color: var(--accent);
+      margin-bottom: 10px;
+    }
+    .vp-live {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      font-size: 10px;
+      color: var(--text-2);
+    }
+    .vp-live i {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: var(--accent);
+      animation: 1.6s ease-in-out infinite pulse-live;
+    }
+    @keyframes pulse-live {
+      0%, 100% { opacity: 0.35; transform: scale(0.9); }
+      50% { opacity: 1; transform: scale(1.25); }
+    }
+    .vp-body {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      width: 100%;
+    }
+    .vp-svg { width: 100%; height: auto; max-height: 245px; overflow: visible; }
+
+    /* HIERARCHY FOOTER */
+    .card-rels {
+      border-top: 1px solid color-mix(in srgb, var(--text) 14%, transparent);
+      margin-top: 16px;
+      padding-top: 12px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px 20px;
+      align-items: center;
+    }
+    .rel { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+    .rel-label {
+      font-size: 10.5px;
+      font-weight: 700;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: var(--text-2);
+      margin-right: 2px;
+    }
+    .chip {
+      font: 600 12px var(--body);
+      color: var(--text);
+      background: var(--chip-bg);
+      border: 1px solid var(--chip-border);
+      border-radius: 999px;
+      padding: 5px 11px;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      cursor: pointer;
+      transition: transform 0.2s, border-color 0.2s;
+    }
+    .chip:hover { transform: translateY(-1px); border-color: var(--accent); }
+    .dot { width: 7px; height: 7px; border-radius: 50%; flex: none; display: inline-block; }
+    .pcard .dot.w-root { background: var(--dot-root); }
+    .pcard .dot.w-product { background: var(--dot-product); }
+    .pcard .dot.w-actions { background: var(--dot-actions); }
+    .pcard .dot.w-husky { background: var(--dot-husky); }
+    .pcard .dot.w-arch { background: var(--dot-arch); }
+
+    /* PREV / NEXT STEP BUTTONS */
+    .card-steps { display: flex; justify-content: space-between; gap: 12px; }
+    .step {
+      max-width: 48%;
+      font: inherit;
+      text-align: left;
+      border-radius: 16px;
+      padding: 10px 18px 10px 14px;
+      display: inline-flex;
+      align-items: center;
+      gap: 12px;
+      cursor: pointer;
+      transition: background-color 0.25s, color 0.25s, border-color 0.25s, opacity 0.2s;
+    }
+    .step.next { text-align: right; flex-direction: row-reverse; padding: 10px 14px 10px 18px; }
+    .step > svg { width: 18px; height: 18px; flex: none; transition: transform 0.25s; }
+    .step.prev:hover > svg { transform: translateX(-4px); }
+    .step.next:hover > svg { transform: translateX(4px); }
+    .step small {
+      display: block;
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: 0.15em;
+      text-transform: uppercase;
+      opacity: 0.72;
+    }
+    .step b { display: inline-flex; align-items: center; gap: 7px; font-size: 14px; font-weight: 650; }
+    .step:disabled { opacity: 0.45; cursor: default; }
+
+    .qf-tour[data-theme="dark"] .step {
+      color: #ffffff;
+      background: rgba(255, 255, 255, 0.08);
+      border: 1px solid rgba(255, 255, 255, 0.18);
+    }
+    .qf-tour[data-theme="light"] .step {
+      color: #041b4d;
+      background: #ffffff;
+      border: 1px solid rgba(4, 27, 77, 0.12);
+      box-shadow: 0 8px 24px -14px rgba(4, 27, 77, 0.35);
+    }
+    .step .dot.w-root { background: var(--trail-root); }
+    .step .dot.w-product { background: var(--trail-product); }
+    .step .dot.w-actions { background: var(--trail-actions); }
+    .step .dot.w-husky { background: var(--trail-husky); }
+    .step .dot.w-arch { background: var(--trail-arch); }
+
+    /* SCROLL HINT & OUTRO */
+    .scroll-hint {
+      position: absolute;
+      bottom: 24px;
+      left: 50%;
+      translate: -50%;
+      z-index: 5;
+      background: var(--hud-bg);
+      border: 1px solid var(--hud-border);
+      box-shadow: var(--hud-shadow);
+      color: var(--ink-2);
+      white-space: nowrap;
+      border-radius: 999px;
+      padding: 10px 18px;
+      font-size: 13px;
+      font-weight: 600;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.4s;
+    }
+    .scroll-hint.is-visible { opacity: 1; }
+    .scroll-hint svg { width: 17px; height: 17px; animation: 1.6s ease-in-out infinite hint-bob; }
+    @keyframes hint-bob { 50% { transform: translateY(3px); } }
+
+    .outro {
+      position: absolute;
+      bottom: 28px;
+      left: 50%;
+      translate: -50%;
+      z-index: 6;
+      background: var(--hud-bg);
+      border: 1px solid var(--hud-border);
+      box-shadow: var(--hud-shadow);
+      backdrop-filter: blur(14px);
+      border-radius: 20px;
+      padding: 18px 24px;
+      text-align: center;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 4px;
+      animation: 0.45s both rise;
+    }
+    @keyframes rise { 0% { opacity: 0; transform: translateY(12px); } }
+    .outro b { font-family: var(--display); text-transform: uppercase; letter-spacing: 0.03em; font-size: 30px; }
+    .outro > span { color: var(--ink-2); font-size: 13.5px; }
+    .outro-actions { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; margin-top: 10px; }
+    .pill-btn {
+      font: 600 13px var(--body);
+      border: 1px solid var(--hud-border);
+      color: var(--ink);
+      background: transparent;
+      border-radius: 999px;
+      padding: 9px 16px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+    }
+    .pill-btn.primary { background: var(--ink); color: var(--bg); border-color: transparent; }
+
+    /* CUSTOM 2D DIAGRAM ANIMATION HELPERS */
+    @keyframes flowDash { to { stroke-dashoffset: -24; } }
+    @keyframes floatSoft { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-5px); } }
+    @keyframes barGrow { from { transform: scaleY(0.15); } to { transform: scaleY(1); } }
+    .anim-dash { stroke-dasharray: 5 5; animation: 1.1s linear infinite flowDash; }
+    .anim-float { animation: 3.2s ease-in-out infinite floatSoft; }
+    .anim-spin-slow { transform-origin: center; animation: 22s linear infinite spin; }
+
+    @media (max-width: 1100px) {
+      .card-layer { padding: 78px 24px 16px; }
+      .tour-rail { right: 10px; }
+    }
+    @media (max-width: 900px) {
+      .tour-rail { display: none; }
+      .card-hero { grid-template-columns: 1fr; gap: 16px; }
+      .card-visual-wrap { min-height: 220px; }
+      .visual-panel { min-height: 220px; }
+    }
+    @media (max-width: 640px) {
+      .tour-top { top: 8px; left: 8px; right: 8px; height: 50px; padding: 0 8px; gap: 8px; }
+      .brand-text { display: none; }
+      .brand { flex: none; }
+      .seg button { padding: 6px 10px; font-size: 11.5px; }
+      .card-layer { padding: 66px 8px 10px; }
+      .card-content { padding: 16px; border-radius: 22px; }
+      .card-shell { border-radius: 22px; }
+      .card-title { font-size: 28px; }
+      .step, .step.next { padding: 8px 11px; }
+    }
+  </style>
+</head>
+<body>
+  <div id="app" class="qf-tour" data-theme="dark">
+    <div class="tour-bg" aria-hidden="true"></div>
+
+    <div id="world" class="tour-world">
+      <svg id="chartSvg" class="chart-svg"></svg>
+      <div id="cellsLayer"></div>
+    </div>
+
+    <div id="scrim" class="tour-scrim" aria-hidden="true"></div>
+
+    <div id="overlay" class="tour-overlay" aria-hidden="true">
+      <svg id="overlaySvg"></svg>
+    </div>
+
+    <div id="cardLayer" class="card-layer">
+      <div class="card-stack">
+        <article id="cardFrame" class="card-frame pcard root">
+          <div id="cardShell" class="card-shell">
+            <div class="blob b1"></div>
+            <div class="blob b2"></div>
+            <div class="blob b3"></div>
+            <div class="grain"></div>
+            <div class="accent-frame"></div>
+            <div id="shellFace" class="shell-face"></div>
+          </div>
+          <div id="cardContent" class="card-content"></div>
+        </article>
+        <nav id="cardSteps" class="card-steps" aria-label="Slide navigation"></nav>
+      </div>
+    </div>
+
+    <header class="tour-top" id="tourTop">
+      <div class="brand">
+        <span class="brand-mark">QF</span>
+        <span class="brand-text">
+          <b>QualityFlow</b>
+          <span>Software Quality Engineering · DFS Hierarchy Tour</span>
+        </span>
+      </div>
+
+      <div class="seg" role="group" aria-label="Traversal route">
+        <button type="button" id="modeDfs" aria-pressed="true">DFS · By Presenter</button>
+        <button type="button" id="modeBfs" aria-pressed="false">By Level</button>
+      </div>
+
+      <div class="top-actions">
+        <a class="icon-btn" href="QualityFlow-Presentation.pptx" download="QualityFlow-Presentation.pptx" title="Download PowerPoint (.pptx)" aria-label="Download PowerPoint (.pptx)" style="text-decoration:none">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/>
+          </svg>
+        </a>
+        <button type="button" class="icon-btn" id="themeBtn" title="Toggle Light / Dark Theme" aria-label="Toggle theme"></button>
+        <button type="button" class="icon-btn" id="overviewBtn" title="Full Tree Overview (Esc)" aria-label="Back to full tree" disabled>
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/>
+            <rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/>
+          </svg>
+        </button>
+      </div>
+    </header>
+
+    <nav id="tourRail" class="tour-rail" aria-label="Tour progress"></nav>
+
+    <div id="scrollHint" class="scroll-hint">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M12 5v14M19 12l-7 7-7-7"/>
+      </svg>
+      <span>Scroll, use ← → keys, or click any node to start the DFS tour</span>
+    </div>
+
+    <div id="outroBox" class="outro" style="display:none;">
+      <b>DFS Tour Complete</b>
+      <span id="outroDesc">All 22 nodes visited · 2024-SE-35 → 2024-SE-37 → 2024-SE-19 → 2024-SE-10</span>
+      <div class="outro-actions">
+        <button type="button" class="pill-btn primary" id="replayBtn">Replay DFS Tour</button>
+        <button type="button" class="pill-btn" id="switchOutroBtn">Switch to By Level</button>
+        <button type="button" class="pill-btn" id="treeOutroBtn">Explore Full Tree</button>
+      </div>
+    </div>
+  </div>
+
+<script>
+(() => {
+  // =========================================================================
+  // 1. ICONS
+  // =========================================================================
+  const ICONS = {
+    crown: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l3.5 6 5.5-3-2 11H5L3 6l5.5 3L12 3z"/><path d="M5 20h14"/></svg>`,
+    box: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16Z"/><path d="m3.3 7 8.7 5 8.7-5"/><path d="M12 22V12"/></svg>`,
+    bolt: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M13 2 3 14h9l-1 8 10-12h-9l1-8z"/></svg>`,
+    shield: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="m9 12 2 2 4-4"/></svg>`,
+    layers: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 2 2 7 12 12 22 7 12 2"/><polyline points="2 17 12 22 22 17"/><polyline points="2 12 12 17 22 12"/></svg>`,
+    spark: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v18M3 12h18M5.6 5.6l12.8 12.8M18.4 5.6 5.6 18.4"/></svg>`,
+    git: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="18" cy="18" r="3"/><circle cx="6" cy="6" r="3"/><path d="M6 21V9a9 9 0 0 0 9 9"/></svg>`,
+    check: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>`,
+    cpu: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="4" width="16" height="16" rx="2"/><rect x="9" y="9" width="6" height="6"/><path d="M15 2v2M15 20v2M2 15h2M2 9h2M20 15h2M20 9h2M9 2v2M9 20v2"/></svg>`,
+    rocket: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4.5 16.5c-1.5 1.26-2 5-2 5s3.74-.5 5-2c.71-.84.7-2.13-.09-2.91a2.18 2.18 0 0 0-2.91-.09z"/><path d="m12 15-3-3a22 22 0 0 1 2-3.95A12.88 12.88 0 0 1 22 2c0 2.72-.78 7.5-6 11a22.35 22.35 0 0 1-4 2z"/></svg>`,
+    sun: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>`,
+    moon: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg>`,
+    prev: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m15 18-6-6 6-6"/></svg>`,
+    next: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6"/></svg>`
+  };
+
+  // =========================================================================
+  // 2. TREE DATA (ROOT + 4 PRESENTER BRANCHES + CLOSING IN STRICT DFS HIERARCHY)
+  // =========================================================================
+  const ROOT_ID = "qf-root";
+
+  const NODES = {
+    "qf-root": {
+      id: "qf-root",
+      rank: 1,
+      wing: "root",
+      icon: "crown",
+      tier: "OPENING",
+      shortTitle: "GitHub Actions",
+      title: "GitHub Actions with Husky",
+      presenter: { name: "Software Engineering Group", roll: "2024-SE-35 · 2024-SE-37 · 2024-SE-19 · 2024-SE-10", initials: "QF" },
+      description: "Automated Testing, Git Hooks & CI/CD",
+      points: [
+        "GitHub Actions & Husky",
+        "Automated Testing and CI/CD",
+        "A practical approach to software quality"
+      ],
+      takeawayLabel: "QUALITYFLOW",
+      takeaway: "Building reliable software through automation.",
+      visual: "hero-tree",
+      parentId: null,
+      children: ["p-lead", "a-lead", "h-lead", "f-lead", "closing"]
+    },
+
+    // ================= BRANCH 1: USMAN SHAHID (2024-SE-35) — INTRODUCTION =================
+    "p-lead": {
+      id: "p-lead",
+      rank: 2,
+      wing: "product",
+      icon: "box",
+      tier: "MEMBER 1 · 2024-SE-35",
+      shortTitle: "Introduction",
+      subCell: "Usman Shahid · 2024-SE-35",
+      title: "Introduction to GitHub Actions",
+      presenter: { name: "Usman Shahid", roll: "2024-SE-35", initials: "US" },
+      description: "Automating development workflows",
+      points: [
+        "GitHub Actions is a workflow automation and CI/CD service.",
+        "It uses YAML workflow files stored in the repository.",
+        "Workflows can start on events such as push and pull requests.",
+        "Jobs run on hosted or self-hosted runners.",
+        "Jobs contain steps that run commands or reusable actions.",
+        "It automates build, test and verification tasks."
+      ],
+      takeaway: "Automate repetitive development tasks directly in GitHub.",
+      visual: "gh-workflow-cards",
+      parentId: "qf-root",
+      children: ["p-husky", "p-cicd", "p-compare", "p-why"]
+    },
+    "p-husky": {
+      id: "p-husky",
+      rank: 3,
+      wing: "product",
+      icon: "shield",
+      tier: "MEMBER 1 · 2024-SE-35",
+      shortTitle: "Introduction to Husky",
+      title: "Introduction to Husky",
+      presenter: { name: "Usman Shahid", roll: "2024-SE-35", initials: "US" },
+      description: "Git hooks for local development",
+      points: [
+        "Husky simplifies the configuration of Git hooks.",
+        "Git hooks are scripts triggered by Git operations.",
+        "Hooks can run checks before commits and pushes.",
+        "They provide quick feedback on the developer's machine.",
+        "Husky complements GitHub Actions; it does not replace CI."
+      ],
+      takeaway: "Catch potential problems locally before sharing code.",
+      visual: "husky-local-hooks",
+      parentId: "p-lead",
+      children: []
+    },
+    "p-cicd": {
+      id: "p-cicd",
+      rank: 3,
+      wing: "product",
+      icon: "layers",
+      tier: "MEMBER 1 · 2024-SE-35",
+      shortTitle: "What is a CI/CD Pipeline?",
+      title: "What is a CI/CD Pipeline?",
+      presenter: { name: "Usman Shahid", roll: "2024-SE-35", initials: "US" },
+      description: "Continuous Integration & Continuous Delivery / Deployment",
+      points: [
+        "CI: Frequently integrating code changes into a shared repository.",
+        "Automated workflows run checks when configured events occur.",
+        "CD: Preparing validated software for delivery or deployment.",
+        "Pipelines connect building, testing, verification and delivery."
+      ],
+      takeaway: "Code → Build → Test → Quality Gate → Delivery",
+      visual: "cicd-overview",
+      parentId: "p-lead",
+      children: []
+    },
+    "p-compare": {
+      id: "p-compare",
+      rank: 3,
+      wing: "product",
+      icon: "cpu",
+      tier: "MEMBER 1 · 2024-SE-35",
+      shortTitle: "Jenkins vs GitLab vs Actions",
+      title: "Jenkins vs GitLab CI/CD vs GitHub Actions",
+      presenter: { name: "Usman Shahid", roll: "2024-SE-35", initials: "US" },
+      description: "Comparing automation platforms",
+      points: [
+        "Jenkins: Open-source automation server; highly customizable through plugins, but requires setup and maintenance.",
+        "GitLab CI/CD: Integrated pipeline system; GitLab Community Edition is open-source, with additional paid tiers.",
+        "GitHub Actions: GitHub-integrated workflows using YAML and hosted or self-hosted runners.",
+        "Cost: All offer ways to get started at low or no cost; usage, hosting and advanced features may incur charges."
+      ],
+      takeaway: "GitHub Actions is convenient for GitHub repositories; Jenkins provides extensive customization.",
+      visual: "platform-matrix",
+      parentId: "p-lead",
+      children: []
+    },
+    "p-why": {
+      id: "p-why",
+      rank: 3,
+      wing: "product",
+      icon: "git",
+      tier: "MEMBER 1 · 2024-SE-35",
+      shortTitle: "Why GitHub Actions + Husky?",
+      title: "Why GitHub Actions + Husky?",
+      presenter: { name: "Usman Shahid", roll: "2024-SE-35", initials: "US" },
+      description: "Two tools working at different stages",
+      points: [
+        "Husky runs configured Git hooks locally.",
+        "GitHub Actions automates checks on remote runners.",
+        "Local checks can identify issues before code is shared.",
+        "Centralized workflows provide consistent verification.",
+        "Together they support early error detection and better development quality."
+      ],
+      takeaway: "Husky checks locally; GitHub Actions verifies centrally.",
+      visual: "coordinated-quality",
+      parentId: "p-lead",
+      children: []
+    },
+
+    // ================= BRANCH 2: UBAIDULLAH SHAHID (2024-SE-37) — GITHUB ACTIONS WORKFLOW =================
+    "a-lead": {
+      id: "a-lead",
+      rank: 2,
+      wing: "actions",
+      icon: "bolt",
+      tier: "MEMBER 2 · 2024-SE-37",
+      shortTitle: "GitHub Actions Workflow",
+      subCell: "Ubaidullah Shahid · 2024-SE-37",
+      title: "Introduction to GitHub Actions",
+      presenter: { name: "Ubaidullah Shahid", roll: "2024-SE-37", initials: "UB" },
+      description: "Automating development workflows",
+      points: [
+        "GitHub Actions is a workflow automation and CI/CD service.",
+        "Workflows are configured through YAML files.",
+        "They can run on push, pull requests and other events.",
+        "Jobs contain steps that execute commands or reusable actions.",
+        "Jobs can run independently or depend on other jobs."
+      ],
+      takeaway: "Automate repetitive software development tasks directly in GitHub.",
+      visual: "workflow-anatomy",
+      parentId: "qf-root",
+      children: ["a-anatomy", "a-qf-ci", "a-features", "a-benefits"]
+    },
+    "a-anatomy": {
+      id: "a-anatomy",
+      rank: 3,
+      wing: "actions",
+      icon: "cpu",
+      tier: "MEMBER 2 · 2024-SE-37",
+      shortTitle: "Anatomy of a Workflow",
+      title: "Anatomy of a GitHub Actions Workflow",
+      presenter: { name: "Ubaidullah Shahid", roll: "2024-SE-37", initials: "UB" },
+      description: "Understanding the main components",
+      points: [
+        "Workflow — the complete automation process.",
+        "Event / Trigger — defines when the workflow starts.",
+        "Job — a group of steps executed on a runner.",
+        "Runner — the machine that performs the work.",
+        "Steps — commands or actions performed inside a job."
+      ],
+      takeaway: "Event → Workflow → Jobs → Steps → Results",
+      visual: "workflow-anatomy",
+      parentId: "a-lead",
+      children: []
+    },
+    "a-qf-ci": {
+      id: "a-qf-ci",
+      rank: 3,
+      wing: "actions",
+      icon: "check",
+      tier: "MEMBER 2 · 2024-SE-37",
+      shortTitle: "QualityFlow CI Workflow",
+      title: "QualityFlow CI Workflow",
+      presenter: { name: "Ubaidullah Shahid", roll: "2024-SE-37", initials: "UB" },
+      description: "How automated checks are organized",
+      points: [
+        "Linting checks code quality and formatting.",
+        "Unit tests validate individual application logic.",
+        "Integration tests verify API and database interactions.",
+        "Component tests validate React UI components.",
+        "Security auditing checks project dependencies.",
+        "Quality Gate verifies required checks before the dependent production build."
+      ],
+      takeaway: "Independent checks can run in parallel before the Quality Gate.",
+      visual: "qf-pipeline",
+      parentId: "a-lead",
+      children: []
+    },
+    "a-features": {
+      id: "a-features",
+      rank: 3,
+      wing: "actions",
+      icon: "layers",
+      tier: "MEMBER 2 · 2024-SE-37",
+      shortTitle: "GitHub Actions Features",
+      title: "GitHub Actions Features in QualityFlow",
+      presenter: { name: "Ubaidullah Shahid", roll: "2024-SE-37", initials: "UB" },
+      description: "More than basic automation",
+      points: [
+        "Parallel Jobs — execute independent checks simultaneously.",
+        "Matrix Strategy — test across multiple Node.js versions and operating systems.",
+        "Artifacts — store and share generated build outputs and reports.",
+        "Workflow Logs — inspect individual jobs and steps.",
+        "Security Auditing — identify vulnerable dependencies."
+      ],
+      takeaway: "These features improve consistency, visibility and testing efficiency.",
+      visual: "actions-features",
+      parentId: "a-lead",
+      children: []
+    },
+    "a-benefits": {
+      id: "a-benefits",
+      rank: 3,
+      wing: "actions",
+      icon: "spark",
+      tier: "MEMBER 2 · 2024-SE-37",
+      shortTitle: "Benefits of GitHub Actions",
+      title: "Benefits of GitHub Actions",
+      presenter: { name: "Ubaidullah Shahid", roll: "2024-SE-37", initials: "UB" },
+      description: "Why automated workflows matter",
+      points: [
+        "Reduces repetitive manual testing tasks.",
+        "Provides consistent execution environments.",
+        "Detects defects earlier in the development lifecycle.",
+        "Supports parallel execution of independent jobs.",
+        "Keeps workflow history and results accessible to the team."
+      ],
+      takeaway: "Automated workflows make software verification repeatable and transparent.",
+      visual: "actions-benefits",
+      parentId: "a-lead",
+      children: []
+    },
+
+    // ================= BRANCH 3: IQRA ASHRAF (2024-SE-19) — HUSKY =================
+    "h-lead": {
+      id: "h-lead",
+      rank: 2,
+      wing: "husky",
+      icon: "shield",
+      tier: "MEMBER 3 · 2024-SE-19",
+      shortTitle: "Husky",
+      subCell: "Iqra Ashraf · 2024-SE-19",
+      title: "Introduction to Husky",
+      presenter: { name: "Iqra Ashraf", roll: "2024-SE-19", initials: "IA" },
+      description: "Git hooks for local development",
+      points: [
+        "Husky simplifies the configuration of Git hooks.",
+        "Git hooks are scripts triggered by Git operations.",
+        "Hooks can run checks before commits and pushes.",
+        "They help prevent avoidable mistakes from entering the repository.",
+        "Husky complements CI/CD tools rather than replacing them."
+      ],
+      takeaway: "Catch potential problems on the developer's machine.",
+      visual: "hook-lifecycle",
+      parentId: "qf-root",
+      children: ["h-how", "h-tools", "h-hooks", "h-vs"]
+    },
+    "h-how": {
+      id: "h-how",
+      rank: 3,
+      wing: "husky",
+      icon: "cpu",
+      tier: "MEMBER 3 · 2024-SE-19",
+      shortTitle: "How Husky Works",
+      title: "How Husky Works",
+      presenter: { name: "Iqra Ashraf", roll: "2024-SE-19", initials: "IA" },
+      description: "The local checking process",
+      points: [
+        "Developer modifies project files.",
+        "Changes are staged for a Git operation.",
+        "A configured Git hook executes its checks.",
+        "A failing required hook can block the operation.",
+        "The developer corrects the issue and retries."
+      ],
+      takeaway: "Local validation helps identify problems before sharing code.",
+      visual: "hook-lifecycle",
+      parentId: "h-lead",
+      children: []
+    },
+    "h-tools": {
+      id: "h-tools",
+      rank: 3,
+      wing: "husky",
+      icon: "layers",
+      tier: "MEMBER 3 · 2024-SE-19",
+      shortTitle: "Husky and Supporting Tools",
+      title: "Husky and Supporting Tools",
+      presenter: { name: "Iqra Ashraf", roll: "2024-SE-19", initials: "IA" },
+      description: "QualityFlow's local quality checks",
+      points: [
+        "Husky — configures and triggers local Git hooks.",
+        "lint-staged — runs selected checks on staged files.",
+        "ESLint — identifies code-quality issues.",
+        "Commitlint — validates commit message conventions.",
+        "Gitleaks — checks for exposed secrets."
+      ],
+      takeaway: "Husky coordinates the hooks; supporting tools perform the checks.",
+      visual: "husky-toolchain",
+      parentId: "h-lead",
+      children: []
+    },
+    "h-hooks": {
+      id: "h-hooks",
+      rank: 3,
+      wing: "husky",
+      icon: "bolt",
+      tier: "MEMBER 3 · 2024-SE-19",
+      shortTitle: "Husky Git Hooks in QualityFlow",
+      title: "Husky Git Hooks in QualityFlow",
+      presenter: { name: "Iqra Ashraf", roll: "2024-SE-19", initials: "IA" },
+      description: "Different hooks, different responsibilities",
+      points: [
+        "Pre-commit — runs checks before a commit.",
+        "Commit-msg — validates the commit message.",
+        "Pre-push — runs checks before pushing changes.",
+        "Post-commit — runs after a successful commit.",
+        "Post-merge and Post-checkout — respond to repository changes."
+      ],
+      takeaway: "Git hooks automate checks around common developer activities.",
+      visual: "hook-timeline",
+      parentId: "h-lead",
+      children: []
+    },
+    "h-vs": {
+      id: "h-vs",
+      rank: 3,
+      wing: "husky",
+      icon: "git",
+      tier: "MEMBER 3 · 2024-SE-19",
+      shortTitle: "Husky vs GitHub Actions",
+      title: "Husky vs GitHub Actions",
+      presenter: { name: "Iqra Ashraf", roll: "2024-SE-19", initials: "IA" },
+      description: "Local prevention and remote verification",
+      points: [
+        "Husky executes configured checks locally.",
+        "GitHub Actions executes workflows on configured runners.",
+        "Husky provides immediate feedback during Git operations.",
+        "GitHub Actions offers centralized results for the team.",
+        "Both tools contribute to a stronger quality process."
+      ],
+      takeaway: "Local checks + centralized CI verification = stronger quality control.",
+      visual: "coordinated-quality",
+      parentId: "h-lead",
+      children: []
+    },
+
+    // ================= BRANCH 4: MUHAMMAD FAHAD (2024-SE-10) — QUALITYFLOW ARCHITECTURE =================
+    "f-lead": {
+      id: "f-lead",
+      rank: 2,
+      wing: "arch",
+      icon: "cpu",
+      tier: "MEMBER 4 · 2024-SE-10",
+      shortTitle: "QualityFlow Architecture",
+      subCell: "Muhammad Fahad · 2024-SE-10",
+      title: "Complete QualityFlow Architecture",
+      presenter: { name: "Muhammad Fahad", roll: "2024-SE-10", initials: "MF" },
+      description: "Connecting the main components",
+      points: [
+        "Task Manager — the application being developed and tested.",
+        "Dashboard — presents project and workflow information.",
+        "API — supports backend operations and integrations.",
+        "Husky — supports local Git checks.",
+        "GitHub Actions — runs remote automated workflows."
+      ],
+      takeaway: "Application + local validation + automated CI workflows.",
+      visual: "arch-overview",
+      parentId: "qf-root",
+      children: ["f-stack", "f-gate", "f-balance", "f-conclusion"]
+    },
+    "f-stack": {
+      id: "f-stack",
+      rank: 3,
+      wing: "arch",
+      icon: "layers",
+      tier: "MEMBER 4 · 2024-SE-10",
+      shortTitle: "QualityFlow Testing Stack",
+      title: "QualityFlow Testing Stack",
+      presenter: { name: "Muhammad Fahad", roll: "2024-SE-10", initials: "MF" },
+      description: "Tools and their responsibilities",
+      points: [
+        "Vitest — unit testing framework.",
+        "Supertest — API integration testing.",
+        "React Testing Library — React component testing.",
+        "Vitest V8 — code coverage measurement.",
+        "ESLint and Prettier — code quality and formatting.",
+        "npm audit — dependency vulnerability checks."
+      ],
+      takeaway: "Each tool contributes a different quality assurance capability.",
+      visual: "testing-stack",
+      parentId: "f-lead",
+      children: []
+    },
+    "f-gate": {
+      id: "f-gate",
+      rank: 3,
+      wing: "arch",
+      icon: "shield",
+      tier: "MEMBER 4 · 2024-SE-10",
+      shortTitle: "Quality Gate & Code Coverage",
+      title: "Quality Gate & Code Coverage",
+      presenter: { name: "Muhammad Fahad", roll: "2024-SE-10", initials: "MF" },
+      description: "Controlling software quality",
+      points: [
+        "The Quality Gate waits for required testing and quality jobs.",
+        "A failed required check prevents the dependent production build.",
+        "QualityFlow documents an 80% coverage policy for the task validator.",
+        "Build and test results provide visibility into verification.",
+        "Coverage measures tested code, not the absence of all defects."
+      ],
+      takeaway: "Quality gates help prevent changes with failed required checks from proceeding.",
+      visual: "quality-gate",
+      parentId: "f-lead",
+      children: []
+    },
+    "f-balance": {
+      id: "f-balance",
+      rank: 3,
+      wing: "arch",
+      icon: "check",
+      tier: "MEMBER 4 · 2024-SE-10",
+      shortTitle: "Benefits and Limitations",
+      title: "Benefits and Limitations",
+      presenter: { name: "Muhammad Fahad", roll: "2024-SE-10", initials: "MF" },
+      description: "A balanced evaluation of QualityFlow",
+      points: [
+        "Earlier detection of coding and testing issues.",
+        "Reduced repetitive manual verification.",
+        "Centralized workflow logs and test reports.",
+        "Hosted CI usage may have quotas and costs.",
+        "Local Git hooks can be bypassed.",
+        "Automation still requires maintenance and human review."
+      ],
+      takeaway: "Automation improves quality, but does not eliminate the need for good engineering practices.",
+      visual: "balance-scale",
+      parentId: "f-lead",
+      children: []
+    },
+    "f-conclusion": {
+      id: "f-conclusion",
+      rank: 3,
+      wing: "arch",
+      icon: "rocket",
+      tier: "MEMBER 4 · 2024-SE-10",
+      shortTitle: "Conclusion",
+      title: "Conclusion",
+      presenter: { name: "Muhammad Fahad", roll: "2024-SE-10", initials: "MF" },
+      description: "The value of QualityFlow",
+      points: [
+        "Demonstrates practical Software Quality Engineering.",
+        "Husky supports early local validation.",
+        "GitHub Actions provides automated remote workflows.",
+        "Testing tools validate code, APIs, components and dependencies.",
+        "Quality Gates connect verification with the build process."
+      ],
+      takeaway: "Better software quality through coordinated automation.",
+      visual: "conclusion-flow",
+      parentId: "f-lead",
+      children: []
+    },
+
+    // ================= CLOSING SLIDE (22 / 22) =================
+    "closing": {
+      id: "closing",
+      rank: 2,
+      wing: "root",
+      icon: "spark",
+      tier: "CLOSING",
+      shortTitle: "Thank You!",
+      subCell: "Questions & Answers",
+      title: "Thank You!",
+      presenter: { name: "Software Engineering Group", roll: "QualityFlow", initials: "QF" },
+      description: "Questions & Answers",
+      points: [
+        "QualityFlow — Software Quality Engineering",
+        "GitHub Actions + Husky",
+        "Presented by: Software Engineering Group"
+      ],
+      takeawayLabel: "CLOSING",
+      takeaway: "Thank you for your attention.",
+      visual: "closing-card",
+      parentId: "qf-root",
+      children: []
+    }
+  };
+
+  // =========================================================================
+  // 3. TRAVERSAL ORDERS (DFS PRIMARY + BFS LEVEL SECONDARY)
+  // =========================================================================
+  function getOrder(mode) {
+    const out = [];
+    if (mode === "dfs") {
+      const dfs = (id) => {
+        out.push(id);
+        NODES[id].children.forEach(dfs);
+      };
+      dfs(ROOT_ID);
+    } else {
+      const q = [ROOT_ID];
+      while (q.length) {
+        const id = q.shift();
+        out.push(id);
+        q.push(...NODES[id].children);
+      }
+    }
+    return out;
+  }
+
+  function getRailGroups(mode, order) {
+    if (mode === "bfs") return order.map(id => NODES[id].rank);
+    const branches = NODES[ROOT_ID].children;
+    return order.map(id => {
+      if (id === ROOT_ID) return 0;
+      let cur = id;
+      while (NODES[cur].parentId && NODES[cur].parentId !== ROOT_ID) {
+        cur = NODES[cur].parentId;
+      }
+      return branches.indexOf(cur) + 1;
+    });
+  }
+
+  // =========================================================================
+  // 4. 2D TREE LAYOUT & ORTHOGONAL PATH ROUTING
+  // =========================================================================
+  function computeLayout() {
+    const padX = 90, padY = 80;
+    const colW = 390;
+    const rootSize = { w: 460, h: 126 };
+    const r2Size = { w: 332, h: 128 };
+    const r3Size = { w: 304, h: 78 };
+    const y1 = 0, y2 = 215, y3Start = 400, dy3 = 96;
+    const indent3 = 28;
+
+    const boxes = {};
+    const branches = NODES[ROOT_ID].children;
+    const branchCenters = [];
+
+    branches.forEach((bId, colIdx) => {
+      const colCenter = colIdx * colW + r2Size.w / 2;
+      boxes[bId] = { x: colCenter - r2Size.w / 2, y: y2, w: r2Size.w, h: r2Size.h };
+      branchCenters.push(colCenter);
+
+      NODES[bId].children.forEach((cId, rowIdx) => {
+        boxes[cId] = {
+          x: boxes[bId].x + indent3,
+          y: y3Start + rowIdx * dy3,
+          w: r3Size.w,
+          h: r3Size.h
+        };
+      });
+    });
+
+    const rootCenter = (branchCenters[0] + branchCenters[branchCenters.length - 1]) / 2;
+    boxes[ROOT_ID] = { x: rootCenter - rootSize.w / 2, y: y1, w: rootSize.w, h: rootSize.h };
+
+    // Edges from parent -> child
+    const edges = {};
+    Object.values(NODES).forEach(node => {
+      if (!node.parentId) return;
+      const p = boxes[node.parentId];
+      const c = boxes[node.id];
+      const px = p.x + p.w / 2;
+      const py = p.y + p.h;
+      if (node.rank === 3) {
+        const spineX = p.x + 8;
+        const midY = py + 24;
+        const cy = c.y + c.h / 2;
+        edges[node.id] = [[px, py], [px, midY], [spineX, midY], [spineX, cy], [c.x, cy]];
+      } else {
+        const cx = c.x + c.w / 2;
+        const midY = py + (c.y - py) / 2;
+        edges[node.id] = [[px, py], [px, midY], [cx, midY], [cx, c.y]];
+      }
+    });
+
+    // Normalize coordinates with padding
+    let minX = Infinity, minY = Infinity, maxX = -Infinity, maxY = -Infinity;
+    Object.values(boxes).forEach(b => {
+      minX = Math.min(minX, b.x);
+      minY = Math.min(minY, b.y);
+      maxX = Math.max(maxX, b.x + b.w);
+      maxY = Math.max(maxY, b.y + b.h);
+    });
+    Object.values(edges).forEach(pts => pts.forEach(([x, y]) => {
+      minX = Math.min(minX, x); minY = Math.min(minY, y);
+    }));
+
+    const shiftX = padX - minX;
+    const shiftY = padY - minY;
+    Object.values(boxes).forEach(b => { b.x += shiftX; b.y += shiftY; });
+    Object.values(edges).forEach(pts => pts.forEach(pt => { pt[0] += shiftX; pt[1] += shiftY; }));
+
+    return { boxes, edges, width: maxX + shiftX + padX, height: maxY + shiftY + padY };
+  }
+
+  function roundedPath(pts, radius = 14) {
+    if (!pts || pts.length < 2) return "";
+    // Deduplicate consecutive identical points
+    const clean = [pts[0]];
+    for (let i = 1; i < pts.length; i++) {
+      const prev = clean[clean.length - 1];
+      if (Math.hypot(pts[i][0] - prev[0], pts[i][1] - prev[1]) > 0.5) clean.push(pts[i]);
+    }
+    if (clean.length < 2) return "";
+    if (clean.length === 2) return `M${clean[0][0]},${clean[0][1]} L${clean[1][0]},${clean[1][1]}`;
+
+    let d = `M${clean[0][0]},${clean[0][1]}`;
+    for (let i = 1; i < clean.length - 1; i++) {
+      const [x0, y0] = clean[i - 1];
+      const [x1, y1] = clean[i];
+      const [x2, y2] = clean[i + 1];
+      const dx1 = x1 - x0, dy1 = y1 - y0;
+      const dx2 = x2 - x1, dy2 = y2 - y1;
+      const l1 = Math.hypot(dx1, dy1);
+      const l2 = Math.hypot(dx2, dy2);
+      const r = Math.min(radius, l1 / 2, l2 / 2);
+      if (r < 0.5) {
+        d += ` L${x1},${y1}`;
+      } else {
+        const ax = x1 - (dx1 / l1) * r, ay = y1 - (dy1 / l1) * r;
+        const bx = x1 + (dx2 / l2) * r, by = y1 + (dy2 / l2) * r;
+        d += ` L${ax.toFixed(1)},${ay.toFixed(1)} Q${x1},${y1} ${bx.toFixed(1)},${by.toFixed(1)}`;
+      }
+    }
+    const last = clean[clean.length - 1];
+    d += ` L${last[0]},${last[1]}`;
+    return d;
+  }
+
+  function chainToRoot(id) {
+    const chain = [];
+    let cur = id;
+    while (cur) { chain.unshift(cur); cur = NODES[cur].parentId; }
+    return chain;
+  }
+
+  function routePoints(layout, fromId, toId) {
+    if (fromId === toId) return [];
+    const c1 = chainToRoot(fromId);
+    const c2 = chainToRoot(toId);
+    let lcaIdx = 0;
+    while (lcaIdx < c1.length && lcaIdx < c2.length && c1[lcaIdx] === c2[lcaIdx]) lcaIdx++;
+    lcaIdx--;
+
+    const pts = [];
+    // Walk up from fromId to LCA
+    for (let i = c1.length - 1; i > lcaIdx; i--) {
+      const edge = layout.edges[c1[i]];
+      if (edge) pts.push(...[...edge].reverse());
+    }
+    // Walk down from LCA to toId
+    for (let i = lcaIdx + 1; i < c2.length; i++) {
+      const edge = layout.edges[c2[i]];
+      if (edge) pts.push(...edge);
+    }
+    return pts;
+  }
+
+  // =========================================================================
+  // 5. WING MOTIFS & 2D ANIMATED SLIDE DIAGRAMS
+  // =========================================================================
+  function wingMotifSvg(wing) {
+    if (wing === "root") {
+      const radii = [128, 176, 228, 284, 344, 404];
+      return `<svg class="motif" viewBox="0 0 820 820" fill="none" stroke="currentColor" stroke-width="1.1" aria-hidden="true">
+        ${radii.map((r, i) => `<circle cx="410" cy="410" r="${r}" ${i % 2 ? 'stroke-dasharray="2 7"' : ''}/>`).join("")}
+        <g class="orbit o1"><circle class="particle" cx="638" cy="410" r="3.8"/></g>
+        <g class="orbit o2"><circle class="particle" cx="410" cy="66" r="2.8"/><circle class="particle" cx="410" cy="754" r="2.2"/></g>
+        <g class="orbit o3"><circle class="particle" cx="234" cy="410" r="2.8"/></g>
+      </svg>`;
+    }
+    if (wing === "product") {
+      const paths = Array.from({ length: 12 }, (_, i) => {
+        const y = 110 + i * 52;
+        return `<path class="${i === 5 ? "hl" : ""}" d="M -40 ${y} C 220 ${y - 130 + i * 7}, 560 ${y + 140 - i * 9}, 860 ${y - 40}"/>`;
+      }).join("");
+      return `<svg class="motif" viewBox="0 0 820 820" fill="none" stroke="currentColor" stroke-width="1.1" aria-hidden="true">
+        <g class="ribbons">${paths}</g>
+      </svg>`;
+    }
+    if (wing === "actions" || wing === "arch") {
+      const traces = [
+        "M499 350 H570 L600 320 H830",
+        "M499 410 H630 L670 450 H830",
+        "M499 470 H550 L590 510 V640 L620 670 V830",
+        "M380 300 V230 L350 200 V-10",
+        "M450 300 V210 L480 180 H650 L680 150 V-10",
+        "M321 380 H230 L200 350 H-10",
+        "M321 450 H260 L230 480 V650 L200 680 H-10",
+        "M410 520 V590 L440 620 V830"
+      ];
+      const pads = [[570,350],[630,410],[550,470],[380,230],[450,210],[230,380],[260,450],[410,590]];
+      return `<svg class="motif" viewBox="0 0 820 820" fill="none" stroke="currentColor" stroke-width="1.1" aria-hidden="true">
+        ${traces.map(d => `<path d="${d}"/>`).join("")}
+        ${pads.map(([x,y]) => `<circle class="pad" cx="${x}" cy="${y}" r="4"/>`).join("")}
+        ${[0,2,4,6].map((idx, k) => `<circle class="pulse-dot" r="2.8"><animateMotion dur="${3.2 + k * 0.6}s" begin="${k * 0.5}s" repeatCount="indefinite" path="${traces[idx]}"/></circle>`).join("")}
+      </svg>`;
+    }
+    // husky hex/shield grid
+    return `<svg class="motif" viewBox="0 0 820 820" fill="none" stroke="currentColor" stroke-width="1.1" aria-hidden="true">
+      <g class="orbit o2">
+        <polygon points="410,120 660,265 660,555 410,700 160,555 160,265" stroke-dasharray="6 8"/>
+        <polygon points="410,190 600,300 600,520 410,630 220,520 220,300"/>
+        <circle class="particle" cx="410" cy="120" r="4"/>
+        <circle class="particle" cx="660" cy="555" r="3.2"/>
+      </g>
+      <circle cx="410" cy="410" r="145" class="hl" stroke-dasharray="3 9"/>
+    </svg>`;
+  }
+
+  function renderSlideVisual(type) {
+    const wrap = (label, liveText, svgBody) => `
+      <div class="vp-head"><span>${label}</span><span class="vp-live"><i></i>${liveText}</span></div>
+      <div class="vp-body">${svgBody}</div>
+    `;
+
+    const verticalFlow = (header, badge, steps) => wrap(header, badge, `
+      <svg class="vp-svg" viewBox="0 0 350 220" fill="none">
+        ${steps.map((lbl, i) => {
+          const stepH = steps.length === 3 ? 44 : 34;
+          const gap = steps.length === 3 ? 28 : 18;
+          const startY = steps.length === 3 ? 16 : 14;
+          const y = startY + i * (stepH + gap);
+          const isLast = i === steps.length - 1;
+          return `
+            <rect x="44" y="${y}" width="262" height="${stepH}" rx="10" fill="var(--accent)" fill-opacity="${isLast ? "0.24" : "0.14"}" stroke="var(--accent)" stroke-width="${isLast ? "1.8" : "1.4"}"/>
+            <text x="175" y="${y + stepH / 2 + 4}" text-anchor="middle" fill="currentColor" font-size="11.5" font-weight="800">${lbl}</text>
+            ${!isLast ? `<path d="M175 ${y + stepH} V${y + stepH + gap}" stroke="var(--accent)" stroke-width="1.8" class="anim-dash"/>` : ""}
+          `;
+        }).join("")}
+      </svg>
+    `);
+
+    switch (type) {
+      case "hero-tree":
+        return wrap("GITHUB ACTIONS + HUSKY", "01 / 22", `
+          <svg class="vp-svg" viewBox="0 0 350 220" fill="none">
+            <rect x="26" y="22" width="298" height="176" rx="18" fill="var(--accent)" fill-opacity="0.14" stroke="var(--accent)" stroke-width="1.8"/>
+            <text x="175" y="64" text-anchor="middle" fill="var(--accent)" font-size="22" font-weight="800">✦</text>
+            <text x="175" y="102" text-anchor="middle" fill="currentColor" font-size="16" font-weight="800">GitHub Actions + Husky</text>
+            <text x="175" y="128" text-anchor="middle" fill="currentColor" opacity="0.8" font-size="11.5">Automated quality workflow</text>
+            <rect x="65" y="148" width="220" height="30" rx="8" fill="var(--accent)" fill-opacity="0.2" stroke="var(--accent)"/>
+            <text x="175" y="167" text-anchor="middle" fill="currentColor" font-size="10.5" font-weight="800" letter-spacing="1.5">BUILD  ·  TEST  ·  VERIFY</text>
+          </svg>
+        `);
+
+      case "gh-workflow-cards":
+        return wrap("GITHUB ACTIONS · WORKFLOW", "4 COMPONENTS", `
+          <svg class="vp-svg" viewBox="0 0 350 220" fill="none">
+            ${[
+              [20, 24, "Workflow", "Works consistently"],
+              [184, 24, "Runner", "Easier to update"],
+              [20, 118, "Jobs", "Protects data"],
+              [184, 118, "Steps", "Responds efficiently"]
+            ].map(([x, y, t, s]) => `
+              <rect x="${x}" y="${y}" width="146" height="76" rx="13" fill="var(--accent)" fill-opacity="0.14" stroke="var(--accent)" stroke-width="1.5"/>
+              <text x="${x + 73}" y="${y + 34}" text-anchor="middle" fill="currentColor" font-size="12.5" font-weight="800">${t}</text>
+              <text x="${x + 73}" y="${y + 54}" text-anchor="middle" fill="currentColor" opacity="0.78" font-size="10">${s}</text>
+            `).join("")}
+          </svg>
+        `);
+
+      case "husky-local-hooks":
+        return wrap("HUSKY · LOCAL GIT HOOKS", "5 HOOKS", `
+          <svg class="vp-svg" viewBox="0 0 350 220" fill="none">
+            ${["pre-commit", "commit-msg", "pre-push", "post-commit", "post-merge"].map((h, i) => {
+              const y = 16 + i * 38;
+              return `
+                <rect x="44" y="${y}" width="262" height="28" rx="8" fill="var(--accent)" fill-opacity="0.16" stroke="var(--accent)" stroke-width="1.4"/>
+                <text x="175" y="${y + 18}" text-anchor="middle" fill="currentColor" font-size="11.5" font-weight="800">${h}</text>
+              `;
+            }).join("")}
+          </svg>
+        `);
+
+      case "cicd-overview":
+        return verticalFlow("QUALITYFLOW · VISUAL OVERVIEW", "CI/CD", [
+          "Code changes",
+          "Build + Test",
+          "Quality Gate",
+          "Delivery"
+        ]);
+
+      case "platform-matrix":
+        return wrap("QUALITYFLOW · VISUAL OVERVIEW", "3 PLATFORMS", `
+          <svg class="vp-svg" viewBox="0 0 350 220" fill="none">
+            <rect x="20" y="22" width="146" height="72" rx="12" fill="currentColor" fill-opacity="0.06" stroke="currentColor" stroke-opacity="0.22"/>
+            <text x="93" y="48" text-anchor="middle" fill="currentColor" font-size="12" font-weight="800">Jenkins</text>
+            <text x="93" y="68" text-anchor="middle" fill="currentColor" opacity="0.72" font-size="9.5">Open-source · self-managed</text>
+
+            <rect x="184" y="22" width="146" height="72" rx="12" fill="currentColor" fill-opacity="0.06" stroke="currentColor" stroke-opacity="0.22"/>
+            <text x="257" y="48" text-anchor="middle" fill="currentColor" font-size="12" font-weight="800">GitLab CI/CD</text>
+            <text x="257" y="68" text-anchor="middle" fill="currentColor" opacity="0.72" font-size="9.5">Integrated · tiered plans</text>
+
+            <rect x="20" y="112" width="310" height="86" rx="14" fill="var(--accent)" fill-opacity="0.18" stroke="var(--accent)" stroke-width="2"/>
+            <text x="175" y="144" text-anchor="middle" fill="currentColor" font-size="14" font-weight="800">GitHub Actions</text>
+            <text x="175" y="168" text-anchor="middle" fill="currentColor" opacity="0.85" font-size="10.5">GitHub-integrated · YAML</text>
+          </svg>
+        `);
+
+      case "coordinated-quality":
+        return wrap("QUALITYFLOW · VISUAL OVERVIEW", "LOCAL + REMOTE", `
+          <svg class="vp-svg" viewBox="0 0 350 220" fill="none">
+            <rect x="20" y="24" width="132" height="78" rx="14" fill="var(--accent)" fill-opacity="0.16" stroke="var(--accent)" stroke-width="1.6"/>
+            <text x="86" y="54" text-anchor="middle" fill="currentColor" font-size="12.5" font-weight="800">Husky</text>
+            <text x="86" y="75" text-anchor="middle" fill="currentColor" opacity="0.8" font-size="10">Local Git hooks</text>
+
+            <text x="175" y="68" text-anchor="middle" fill="var(--accent)" font-size="20" font-weight="800">+</text>
+
+            <rect x="198" y="24" width="132" height="78" rx="14" fill="var(--accent)" fill-opacity="0.16" stroke="var(--accent)" stroke-width="1.6"/>
+            <text x="264" y="54" text-anchor="middle" fill="currentColor" font-size="12.5" font-weight="800">GitHub Actions</text>
+            <text x="264" y="75" text-anchor="middle" fill="currentColor" opacity="0.8" font-size="10">Remote CI</text>
+
+            <path d="M86 102 V120 H264 V102 M175 120 V132" stroke="var(--accent)" stroke-width="1.6" class="anim-dash"/>
+
+            <rect x="34" y="132" width="282" height="66" rx="14" fill="var(--accent)" fill-opacity="0.22" stroke="var(--accent)" stroke-width="1.8"/>
+            <text x="175" y="160" text-anchor="middle" fill="currentColor" font-size="12.5" font-weight="800">Coordinated quality</text>
+            <text x="175" y="180" text-anchor="middle" fill="currentColor" opacity="0.82" font-size="10">Local feedback + central verification</text>
+          </svg>
+        `);
+
+      case "workflow-anatomy":
+        return verticalFlow("QUALITYFLOW · VISUAL OVERVIEW", "WORKFLOW", [
+          "Event / Trigger",
+          "Workflow",
+          "Jobs + Steps",
+          "Results"
+        ]);
+
+      case "qf-pipeline":
+        return verticalFlow("QUALITYFLOW · VISUAL OVERVIEW", "CI WORKFLOW", [
+          "Lint · Unit · Integration",
+          "Quality Gate",
+          "Build after checks pass"
+        ]);
+
+      case "actions-features":
+        return wrap("QUALITYFLOW · VISUAL OVERVIEW", "4 FEATURES", `
+          <svg class="vp-svg" viewBox="0 0 350 220" fill="none">
+            ${[
+              [20, 24, "Parallel jobs"],
+              [184, 24, "Matrix testing"],
+              [20, 118, "Artifacts"],
+              [184, 118, "Workflow logs"]
+            ].map(([x, y, t]) => `
+              <rect x="${x}" y="${y}" width="146" height="76" rx="13" fill="var(--accent)" fill-opacity="0.16" stroke="var(--accent)" stroke-width="1.5"/>
+              <text x="${x + 73}" y="${y + 43}" text-anchor="middle" fill="currentColor" font-size="12.5" font-weight="800">${t}</text>
+            `).join("")}
+          </svg>
+        `);
+
+      case "actions-benefits":
+        return wrap("QUALITYFLOW · VISUAL OVERVIEW", "4 BENEFITS", `
+          <svg class="vp-svg" viewBox="0 0 350 220" fill="none">
+            ${[
+              [20, 24, "Early feedback"],
+              [184, 24, "Repeatability"],
+              [20, 118, "Visibility"],
+              [184, 118, "Efficiency"]
+            ].map(([x, y, t]) => `
+              <rect x="${x}" y="${y}" width="146" height="76" rx="13" fill="var(--accent)" fill-opacity="0.16" stroke="var(--accent)" stroke-width="1.5"/>
+              <text x="${x + 73}" y="${y + 43}" text-anchor="middle" fill="currentColor" font-size="12.5" font-weight="800">${t}</text>
+            `).join("")}
+          </svg>
+        `);
+
+      case "hook-lifecycle":
+        return verticalFlow("QUALITYFLOW · VISUAL OVERVIEW", "LOCAL CHECKS", [
+          "Edit files",
+          "Git operation",
+          "Husky hook",
+          "Pass / Block"
+        ]);
+
+      case "husky-toolchain":
+        return wrap("QUALITYFLOW · VISUAL OVERVIEW", "5 TOOLS", `
+          <svg class="vp-svg" viewBox="0 0 350 220" fill="none">
+            ${["Husky · Hooks", "lint-staged", "ESLint", "Commitlint", "Gitleaks"].map((t, i) => {
+              const y = 16 + i * 38;
+              return `
+                <rect x="44" y="${y}" width="262" height="28" rx="8" fill="var(--accent)" fill-opacity="${i === 0 ? "0.24" : "0.14"}" stroke="var(--accent)" stroke-width="${i === 0 ? "1.8" : "1.4"}"/>
+                <text x="175" y="${y + 18}" text-anchor="middle" fill="currentColor" font-size="11.5" font-weight="800">${t}</text>
+              `;
+            }).join("")}
+          </svg>
+        `);
+
+      case "hook-timeline":
+        return wrap("QUALITYFLOW · VISUAL OVERVIEW", "6 HOOKS", `
+          <svg class="vp-svg" viewBox="0 0 350 220" fill="none">
+            ${[
+              [20, 24, "pre-commit"],
+              [184, 24, "commit-msg"],
+              [20, 86, "pre-push"],
+              [184, 86, "post-commit"],
+              [20, 148, "post-merge"],
+              [184, 148, "post-checkout"]
+            ].map(([x, y, t]) => `
+              <rect x="${x}" y="${y}" width="146" height="46" rx="11" fill="var(--accent)" fill-opacity="0.16" stroke="var(--accent)" stroke-width="1.5"/>
+              <text x="${x + 73}" y="${y + 27}" text-anchor="middle" fill="currentColor" font-size="11.5" font-weight="800">${t}</text>
+            `).join("")}
+          </svg>
+        `);
+
+      case "arch-overview":
+        return wrap("QUALITYFLOW · VISUAL OVERVIEW", "5 COMPONENTS", `
+          <svg class="vp-svg" viewBox="0 0 350 220" fill="none">
+            ${["Task Manager", "Dashboard", "API", "Husky", "GitHub Actions"].map((t, i) => {
+              const y = 16 + i * 38;
+              return `
+                <rect x="44" y="${y}" width="262" height="28" rx="8" fill="var(--accent)" fill-opacity="0.16" stroke="var(--accent)" stroke-width="1.5"/>
+                <text x="175" y="${y + 18}" text-anchor="middle" fill="currentColor" font-size="11.5" font-weight="800">${t}</text>
+              `;
+            }).join("")}
+          </svg>
+        `);
+
+      case "testing-stack":
+        return wrap("QUALITYFLOW · VISUAL OVERVIEW", "5 LAYERS", `
+          <svg class="vp-svg" viewBox="0 0 350 220" fill="none">
+            ${["Vitest · Unit", "Supertest · API", "RTL · Components", "V8 · Coverage", "npm audit · Security"].map((t, i) => {
+              const y = 16 + i * 38;
+              return `
+                <rect x="44" y="${y}" width="262" height="28" rx="8" fill="var(--accent)" fill-opacity="0.16" stroke="var(--accent)" stroke-width="1.5"/>
+                <text x="175" y="${y + 18}" text-anchor="middle" fill="currentColor" font-size="11.5" font-weight="800">${t}</text>
+              `;
+            }).join("")}
+          </svg>
+        `);
+
+      case "quality-gate":
+        return verticalFlow("QUALITYFLOW · VISUAL OVERVIEW", "80% POLICY", [
+          "80% task-validator policy",
+          "Required checks",
+          "Dependent build"
+        ]);
+
+      case "balance-scale":
+        return wrap("QUALITYFLOW · VISUAL OVERVIEW", "EVALUATION", `
+          <svg class="vp-svg" viewBox="0 0 350 220" fill="none">
+            <rect x="16" y="24" width="150" height="172" rx="14" fill="#10b981" fill-opacity="0.12" stroke="#34d399"/>
+            <text x="91" y="52" text-anchor="middle" fill="#34d399" font-size="11.5" font-weight="800">Benefits</text>
+            <text x="91" y="92" text-anchor="middle" fill="currentColor" font-size="11">Early detection</text>
+            <text x="91" y="128" text-anchor="middle" fill="currentColor" font-size="11">Repeatability</text>
+            <text x="91" y="164" text-anchor="middle" fill="currentColor" font-size="11">Visibility</text>
+
+            <rect x="184" y="24" width="150" height="172" rx="14" fill="#f59e0b" fill-opacity="0.12" stroke="#fbbf24"/>
+            <text x="259" y="52" text-anchor="middle" fill="#fbbf24" font-size="11.5" font-weight="800">Limitations</text>
+            <text x="259" y="92" text-anchor="middle" fill="currentColor" font-size="11">Usage costs</text>
+            <text x="259" y="128" text-anchor="middle" fill="currentColor" font-size="11">Maintenance</text>
+            <text x="259" y="164" text-anchor="middle" fill="currentColor" font-size="11">Hooks can be bypassed</text>
+          </svg>
+        `);
+
+      case "conclusion-flow":
+        return verticalFlow("QUALITYFLOW · VISUAL OVERVIEW", "SUMMARY", [
+          "Husky · Local checks",
+          "GitHub Actions · CI",
+          "Quality Gate",
+          "Reliable software"
+        ]);
+
+      default: // closing-card
+        return wrap("QUALITYFLOW · VISUAL OVERVIEW", "22 / 22", `
+          <svg class="vp-svg" viewBox="0 0 350 220" fill="none">
+            <rect x="26" y="22" width="298" height="176" rx="18" fill="var(--accent)" fill-opacity="0.14" stroke="var(--accent)" stroke-width="1.8"/>
+            <text x="175" y="64" text-anchor="middle" fill="var(--accent)" font-size="22" font-weight="800">✦</text>
+            <text x="175" y="102" text-anchor="middle" fill="currentColor" font-size="16" font-weight="800">GitHub Actions + Husky</text>
+            <text x="175" y="128" text-anchor="middle" fill="currentColor" opacity="0.8" font-size="11.5">Automated quality workflow</text>
+            <rect x="65" y="148" width="220" height="30" rx="8" fill="var(--accent)" fill-opacity="0.2" stroke="var(--accent)"/>
+            <text x="175" y="167" text-anchor="middle" fill="currentColor" font-size="10.5" font-weight="800" letter-spacing="1.5">BUILD  ·  TEST  ·  VERIFY</text>
+          </svg>
+        `);
+    }
+  }
+
+  // =========================================================================
+  // 6. DOM CONSTRUCTION & RENDERING
+  // =========================================================================
+  const appEl = document.getElementById("app");
+  const worldEl = document.getElementById("world");
+  const chartSvg = document.getElementById("chartSvg");
+  const cellsLayer = document.getElementById("cellsLayer");
+  const scrimEl = document.getElementById("scrim");
+  const overlayEl = document.getElementById("overlay");
+  const overlaySvg = document.getElementById("overlaySvg");
+  const cardLayerEl = document.getElementById("cardLayer");
+  const cardFrameEl = document.getElementById("cardFrame");
+  const cardShellEl = document.getElementById("cardShell");
+  const shellFaceEl = document.getElementById("shellFace");
+  const cardContentEl = document.getElementById("cardContent");
+  const cardStepsEl = document.getElementById("cardSteps");
+  const tourRailEl = document.getElementById("tourRail");
+  const scrollHintEl = document.getElementById("scrollHint");
+  const outroBoxEl = document.getElementById("outroBox");
+  const overviewBtn = document.getElementById("overviewBtn");
+  const themeBtn = document.getElementById("themeBtn");
+  const modeDfsBtn = document.getElementById("modeDfs");
+  const modeBfsBtn = document.getElementById("modeBfs");
+
+  const layout = computeLayout();
+  worldEl.style.width = `${layout.width}px`;
+  worldEl.style.height = `${layout.height}px`;
+  overlayEl.style.width = `${layout.width}px`;
+  overlayEl.style.height = `${layout.height}px`;
+  chartSvg.setAttribute("width", layout.width);
+  chartSvg.setAttribute("height", layout.height);
+  chartSvg.setAttribute("viewBox", `0 0 ${layout.width} ${layout.height}`);
+  overlaySvg.setAttribute("width", layout.width);
+  overlaySvg.setAttribute("height", layout.height);
+  overlaySvg.setAttribute("viewBox", `0 0 ${layout.width} ${layout.height}`);
+
+  // Build static edges & ports + trail group + comet
+  const svgNS = "http://www.w3.org/2000/svg";
+  const elSvg = (tag, attrs = {}) => {
+    const el = document.createElementNS(svgNS, tag);
+    for (const [k, v] of Object.entries(attrs)) el.setAttribute(k, v);
+    return el;
+  };
+
+  const baseEdgesGroup = elSvg("g");
+  const trailGroup = elSvg("g", { class: "trail" });
+  const portsGroup = elSvg("g");
+  chartSvg.append(baseEdgesGroup, trailGroup, portsGroup);
+
+  const edgeEls = {};
+  Object.entries(layout.edges).forEach(([id, pts]) => {
+    const path = elSvg("path", { class: "edge", d: roundedPath(pts, 14) });
+    baseEdgesGroup.appendChild(path);
+    edgeEls[id] = path;
+    const end = pts[pts.length - 1];
+    portsGroup.appendChild(elSvg("circle", { class: "port", cx: end[0], cy: end[1], r: 3.5 }));
+  });
+
+  // Comet & Preview inside overlaySvg
+  const previewPathEl = elSvg("path", { class: "preview-route", d: "", style: "display:none" });
+  const previewRectEl = elSvg("rect", { class: "preview-target", rx: 18, style: "display:none" });
+  const glidePathEl = elSvg("path", { fill: "none", stroke: "none" });
+  const releasePulseEl = elSvg("circle", { class: "release-pulse", r: 4 });
+  const cometEl = elSvg("g", { class: "comet" });
+  const tail1 = elSvg("path", { class: "tail t1" });
+  const tail2 = elSvg("path", { class: "tail t2" });
+  const tail3 = elSvg("path", { class: "tail t3" });
+  const headG = elSvg("g", { class: "head" });
+  headG.appendChild(elSvg("circle", { class: "head-glow", r: 9 }));
+  headG.appendChild(elSvg("path", { d: "M 9 0 L -5 -6 L -2 0 L -5 6 Z" }));
+  cometEl.append(tail1, tail2, tail3, headG);
+  overlaySvg.append(previewPathEl, previewRectEl, glidePathEl, releasePulseEl, cometEl);
+
+  const PRESENTER_PHOTOS = {
+    product: { src: "assets/team/usman-shahid.jpg", alt: "Usman Shahid (2024-SE-35)", cutout: false },
+    actions: { src: "assets/team/ubaidullah-shahid.png", alt: "Ubaidullah Shahid (2024-SE-37)", cutout: true },
+    husky: { src: "assets/team/iqra-ashraf.jpg", alt: "Iqra Ashraf (2024-SE-19)", cutout: false },
+    arch: { src: "assets/team/muhammad-fahad.jpg", alt: "Muhammad Fahad (2024-SE-10)", cutout: false }
+  };
+
+  function renderDiscMedia(node, allowPhoto) {
+    const photo = allowPhoto ? PRESENTER_PHOTOS[node.wing] : null;
+    if (!photo) return { hasPhoto: false, html: ICONS[node.icon] };
+    return {
+      hasPhoto: true,
+      html: `<img class="disc-photo${photo.cutout ? " is-cutout" : ""}" src="${photo.src}" alt="${photo.alt}" draggable="false" />`
+    };
+  }
+
+  // Build tree cells
+  const cellEls = {};
+  Object.values(NODES).forEach(node => {
+    const b = layout.boxes[node.id];
+    const btn = document.createElement("button");
+    btn.type = "button";
+    btn.className = `cell r${node.rank} w-${node.wing}${node.rank === 2 ? " filled" : ""}`;
+    btn.style.left = `${b.x}px`;
+    btn.style.top = `${b.y}px`;
+    btn.style.width = `${b.w}px`;
+    btn.style.height = `${b.h}px`;
+    const disc = renderDiscMedia(node, node.rank === 2);
+    btn.innerHTML = `
+      <span class="cell-disc${disc.hasPhoto ? " has-photo" : ""}">${disc.html}</span>
+      <span class="cell-title">
+        <span class="cell-pre">${node.rank === 1 ? "OPENING" : node.rank === 2 ? node.subCell : node.tier.split(" · ")[1]}</span>
+        <span class="cell-main">${node.shortTitle}</span>
+        ${node.rank === 1 ? `<span class="cell-sub" style="font-size:13px;opacity:.82;">Automated Testing, Git Hooks &amp; CI/CD</span>` : ""}
+      </span>
+    `;
+    btn.addEventListener("click", () => {
+      if (state.intro) skipIntro();
+      const idx = order.indexOf(node.id);
+      if (idx >= 0) jumpTo(idx);
+    });
+    cellsLayer.appendChild(btn);
+    cellEls[node.id] = btn;
+  });
+
+  // =========================================================================
+  // 7. STATE, ROUTE TRAILS & CARD CONTENT
+  // =========================================================================
+  let mode = "dfs";
+  let order = getOrder(mode);
+  let trailPaths = [];
+  let trailLengths = [];
+  let activeCardId = null;
+  let revealEls = [];
+  let cardTargetRect = { left: 0, top: 0, width: 800, height: 500 };
+
+  const state = {
+    intro: true,
+    p: -1,
+    pt: -1,
+    ov: 0,         // 0 = normal, 1 = flying back to overview
+    mode: "free",  // "free" | "anim"
+    dirS: 1,
+    prevP: -1,
+    lastInput: 0,
+    inputDir: 1,
+    jump: null,
+    cometKey: "",
+    lastGlide: null,
+    rendered: ""
+  };
+
+  function rebuildTrailsAndRail() {
+    order = getOrder(mode);
+    trailGroup.innerHTML = "";
+    trailPaths = [];
+    trailLengths = [];
+
+    for (let i = 0; i < order.length - 1; i++) {
+      const fromId = order[i];
+      const toId = order[i + 1];
+      const pts = routePoints(layout, fromId, toId);
+      const d = roundedPath(pts, 14);
+      const p = elSvg("path", {
+        class: `trail-seg w-${NODES[toId].wing}`,
+        d,
+        stroke: `var(--trail-${NODES[toId].wing})`
+      });
+      trailGroup.appendChild(p);
+      const L = p.getTotalLength();
+      p.style.strokeDasharray = `${L} ${L + 20}`;
+      p.style.strokeDashoffset = `${L}`;
+      trailPaths.push(p);
+      trailLengths.push(L);
+    }
+
+    // Rebuild side rail
+    const groups = getRailGroups(mode, order);
+    tourRailEl.innerHTML = "";
+    order.forEach((id, i) => {
+      const node = NODES[id];
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = `tick w-${node.wing}${i > 0 && groups[i] !== groups[i - 1] ? " is-gap" : ""}`;
+      btn.setAttribute("aria-label", `${i + 1}. ${node.shortTitle}`);
+      btn.innerHTML = `<span class="tick-label">${i + 1}. ${node.shortTitle}</span>`;
+      btn.addEventListener("click", () => {
+        if (state.intro) skipIntro();
+        jumpTo(i);
+      });
+      tourRailEl.appendChild(btn);
+    });
+  }
+
+  function renderCard(id) {
+    const node = NODES[id];
+    const idx = order.indexOf(id);
+    cardFrameEl.className = `card-frame pcard ${node.wing}${id === ROOT_ID ? " is-root" : ""}`;
+
+    const parentChip = node.parentId ? `
+      <div class="rel">
+        <span class="rel-label">Branch Parent</span>
+        <button type="button" class="chip" data-jump-id="${node.parentId}">
+          <i class="dot w-${NODES[node.parentId].wing}"></i>${NODES[node.parentId].shortTitle}
+        </button>
+      </div>` : "";
+
+    const childChips = node.children.length ? `
+      <div class="rel">
+        <span class="rel-label">${id === ROOT_ID ? `${node.children.length} Branches (DFS Order)` : "Branch Slides"}</span>
+        ${node.children.map(cid => `
+          <button type="button" class="chip" data-jump-id="${cid}">
+            <i class="dot w-${NODES[cid].wing}"></i>${NODES[cid].shortTitle}
+          </button>
+        `).join("")}
+      </div>` : "";
+
+    const topDisc = renderDiscMedia(node, node.wing !== "root");
+    const avatarHtml = topDisc.hasPhoto ? topDisc.html : node.presenter.initials;
+
+    cardContentEl.innerHTML = `
+      <header class="card-top" data-reveal>
+        <span class="card-disc${topDisc.hasPhoto ? " has-photo" : ""}">${topDisc.html}</span>
+        <span class="card-eyebrow">${node.tier}</span>
+        <span class="card-counter"><b>${String(idx + 1).padStart(2, "0")}</b> / ${order.length}</span>
+      </header>
+      <div class="card-hero">
+        <div class="card-main-col">
+          <div class="card-prefix" data-reveal>${node.wing === "root" ? "QUALITYFLOW · SOFTWARE QUALITY ENGINEERING" : `${node.presenter.name} · ${node.presenter.roll}`}</div>
+          <h2 class="card-title" data-reveal>${node.title}</h2>
+          <div class="card-bar" data-reveal></div>
+          <div data-reveal>
+            <span class="presenter-pill">
+              <span class="presenter-avatar${topDisc.hasPhoto ? " has-photo" : ""}">${avatarHtml}</span>
+              <span>${node.presenter.name}</span>
+              <span class="presenter-roll">${node.presenter.roll}</span>
+            </span>
+          </div>
+          <p class="card-desc" data-reveal>${node.description}</p>
+          <section class="card-duties">
+            <ul>
+              ${node.points.map(pt => `<li data-reveal>${pt}</li>`).join("")}
+            </ul>
+          </section>
+          <div class="card-takeaway" data-reveal>
+            <small>${node.takeawayLabel || "KEY TAKEAWAY"}</small>
+            ${node.takeaway}
+          </div>
+        </div>
+        <div class="card-visual-wrap" data-reveal>
+          ${wingMotifSvg(node.wing)}
+          <div class="visual-panel">
+            ${renderSlideVisual(node.visual)}
+          </div>
+        </div>
+      </div>
+      <footer class="card-rels" data-reveal>
+        ${parentChip}
+        ${childChips}
+      </footer>
+    `;
+
+    cardContentEl.querySelectorAll("[data-jump-id]").forEach(btn => {
+      btn.addEventListener("click", () => {
+        const targetIdx = order.indexOf(btn.getAttribute("data-jump-id"));
+        if (targetIdx >= 0) jumpTo(targetIdx);
+      });
+    });
+
+    // Prev / Next steps
+    const prevId = idx > 0 ? order[idx - 1] : null;
+    const nextId = idx < order.length - 1 ? order[idx + 1] : null;
+
+    cardStepsEl.innerHTML = `
+      ${prevId ? `
+        <button type="button" class="step prev" id="btnPrev">
+          ${ICONS.prev}
+          <span><small>Previous · ${NODES[prevId].presenter.roll}</small><b><i class="dot w-${NODES[prevId].wing}"></i>${NODES[prevId].shortTitle}</b></span>
+        </button>` : `<span></span>`}
+      <button type="button" class="step next" id="btnNext">
+        ${ICONS.next}
+        ${nextId
+          ? `<span><small>Next · ${NODES[nextId].presenter.roll}</small><b><i class="dot w-${NODES[nextId].wing}"></i>${NODES[nextId].shortTitle}</b></span>`
+          : `<span><small>End of DFS Tour</small><b>Finish Tour</b></span>`}
+      </button>
+    `;
+
+    const btnPrev = document.getElementById("btnPrev");
+    const btnNext = document.getElementById("btnNext");
+    if (btnPrev) {
+      btnPrev.addEventListener("click", () => stepBy(-1));
+      btnPrev.addEventListener("mouseenter", () => showPreview(idx, idx - 1));
+      btnPrev.addEventListener("mouseleave", hidePreview);
+    }
+    btnNext.addEventListener("click", () => stepBy(1));
+    btnNext.addEventListener("mouseenter", () => nextId && showPreview(idx, idx + 1));
+    btnNext.addEventListener("mouseleave", hidePreview);
+
+    // Fit content inside viewport without overflow
+    fitCardToViewport();
+    const rect = cardFrameEl.getBoundingClientRect();
+    cardTargetRect = { left: rect.left, top: rect.top, width: rect.width, height: rect.height };
+    revealEls = Array.from(cardContentEl.querySelectorAll("[data-reveal]"));
+  }
+
+  function fitCardToViewport() {
+    const padStyle = getComputedStyle(cardLayerEl);
+    const maxH = cardLayerEl.clientHeight
+      - parseFloat(padStyle.paddingTop)
+      - parseFloat(padStyle.paddingBottom)
+      - cardStepsEl.getBoundingClientRect().height
+      - 14;
+    cardContentEl.style.zoom = "1";
+    const h = cardContentEl.getBoundingClientRect().height;
+    if (h > maxH && maxH > 200) {
+      let lo = 0.52, hi = 1;
+      for (let i = 0; i < 8; i++) {
+        const mid = (lo + hi) / 2;
+        cardContentEl.style.zoom = String(mid);
+        if (cardContentEl.getBoundingClientRect().height <= maxH) lo = mid;
+        else hi = mid;
+      }
+      cardContentEl.style.zoom = String(lo);
+    }
+  }
+
+  function showPreview(fromIdx, toIdx) {
+    if (fromIdx < 0 || toIdx < 0 || toIdx >= order.length) return;
+    const fromId = order[fromIdx], toId = order[toIdx];
+    const pts = routePoints(layout, fromId, toId);
+    const d = roundedPath(pts, 14);
+    const box = layout.boxes[toId];
+    previewPathEl.setAttribute("d", d);
+    previewPathEl.style.display = "block";
+    previewRectEl.setAttribute("class", `preview-target w-${NODES[toId].wing}`);
+    previewRectEl.setAttribute("x", box.x - 6);
+    previewRectEl.setAttribute("y", box.y - 6);
+    previewRectEl.setAttribute("width", box.w + 12);
+    previewRectEl.setAttribute("height", box.h + 12);
+    previewRectEl.style.display = "block";
+  }
+  function hidePreview() {
+    previewPathEl.style.display = "none";
+    previewRectEl.style.display = "none";
+  }
+
+  // Mouse parallax inside active card
+  cardFrameEl.addEventListener("pointermove", e => {
+    const r = cardFrameEl.getBoundingClientRect();
+    cardFrameEl.style.setProperty("--mx", ((e.clientX - r.left) / r.width - 0.5) * 2);
+    cardFrameEl.style.setProperty("--my", ((e.clientY - r.top) / r.height - 0.5) * 2);
+  });
+  cardFrameEl.addEventListener("pointerleave", () => {
+    cardFrameEl.style.setProperty("--mx", "0");
+    cardFrameEl.style.setProperty("--my", "0");
+  });
+
+  // =========================================================================
+  // 8. CAMERA, COMET & MORPHING ENGINE
+  // =========================================================================
+  const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
+  const clamp01 = v => clamp(v, 0, 1);
+  const lerp = (a, b, t) => a + (b - a) * t;
+  const smooth = t => t * t * (3 - 2 * t);
+  const easeInOut = t => t < 0.5 ? 2 * t * t : 1 - ((-2 * t + 2) ** 2) / 2;
+  const backOut = t => 1 + 1.45 * ((t - 1) ** 3) + 0.45 * ((t - 1) ** 2);
+  const camLerp = (a, b, t) => ({ x: lerp(a.x, b.x, t), y: lerp(a.y, b.y, t), s: lerp(a.s, b.s, t) });
+
+  const Y_OFF = 26;
+  const X1 = 0.28, X2 = 0.66, T_TAIL = [170, 96, 40];
+
+  function getScales() {
+    const w = appEl.clientWidth, h = appEl.clientHeight;
+    const fit = Math.min((w - 56) / layout.width, (h - 110) / layout.height);
+    const focus = clamp(Math.min((w * 0.5) / 340, (h * 0.38) / 130), 0.7, 1.35);
+    const travel = clamp(fit * 1.65, fit, focus * 0.9);
+    return { fit, focus, travel };
+  }
+
+  function camOverview() {
+    return { x: layout.width / 2, y: layout.height / 2, s: getScales().fit };
+  }
+  function camNode(id) {
+    const b = layout.boxes[id];
+    return { x: b.x + b.w / 2, y: b.y + b.h / 2, s: getScales().focus };
+  }
+
+  function camAlongGlide(glide) {
+    const pt = glide.el.getPointAtLength(easeInOut(glide.t) * glide.L);
+    const c1 = camNode(order[glide.from]);
+    const c2 = camNode(order[glide.to]);
+    const f1 = 1 - smooth(clamp01(glide.t / 0.22));
+    const f2 = smooth(clamp01((glide.t - 0.78) / 0.22));
+    const fm = 1 - f1 - f2;
+    const { fit, travel, focus } = getScales();
+    const zoomDip = glide.L > 520
+      ? Math.min(1, (glide.L - 520) / 1400) * Math.max(0, travel - Math.max(fit * 1.15, travel * 0.52))
+      : 0;
+    return {
+      x: f1 * c1.x + f2 * c2.x + fm * pt.x,
+      y: f1 * c1.y + f2 * c2.y + fm * pt.y,
+      s: (f1 + f2) * focus + fm * travel - zoomDip * Math.sin(Math.PI * glide.t)
+    };
+  }
+
+  function triggerPulse(x, y, wing) {
+    releasePulseEl.setAttribute("cx", x);
+    releasePulseEl.setAttribute("cy", y);
+    releasePulseEl.style.setProperty("--comet", `var(--trail-${wing})`);
+    const start = performance.now();
+    const step = now => {
+      const t = clamp01((now - start) / 550);
+      const e = 1 - (1 - t) ** 2;
+      releasePulseEl.setAttribute("r", 4 + 34 * e);
+      releasePulseEl.setAttribute("opacity", String(0.9 * (1 - t)));
+      if (t < 1) requestAnimationFrame(step);
+    };
+    requestAnimationFrame(step);
+  }
+
+  function triggerArrival(id) {
+    const cell = cellEls[id];
+    if (!cell) return;
+    cell.classList.remove("is-arrived");
+    void cell.offsetWidth;
+    cell.classList.add("is-arrived");
+    setTimeout(() => cell.classList.remove("is-arrived"), 780);
+  }
+
+  function updateComet(glide) {
+    const last = state.lastGlide;
+    if (glide && (!last || last.key !== glide.key)) {
+      const s0 = state.dirS >= 0 ? 0 : glide.L;
+      const pt0 = glide.el.getPointAtLength(s0);
+      triggerPulse(pt0.x, pt0.y, NODES[order[glide.to]].wing);
+    }
+    if (!glide && last) {
+      if (last.t > 0.5 && state.dirS >= 0) triggerArrival(order[last.to]);
+      else if (last.t < 0.5 && state.dirS < 0) triggerArrival(order[last.from]);
+    }
+    state.lastGlide = glide ? { key: glide.key, t: glide.t, from: glide.from, to: glide.to } : null;
+
+    if (!glide || state.ov > 0) {
+      cometEl.style.opacity = "0";
+      return;
+    }
+    if (state.cometKey !== glide.key) {
+      const d = glide.el.getAttribute("d") || "";
+      [tail1, tail2, tail3].forEach((t, i) => {
+        t.setAttribute("d", d);
+        t.style.strokeDasharray = `${T_TAIL[i]} ${glide.L + 400}`;
+      });
+      cometEl.style.setProperty("--comet", `var(--trail-${NODES[order[glide.to]].wing})`);
+      state.cometKey = glide.key;
+    }
+    const s = easeInOut(glide.t) * glide.L;
+    const fwd = state.dirS >= 0;
+    const pt = glide.el.getPointAtLength(s);
+    const sNext = clamp(s + (fwd ? 10 : -10), 0, glide.L);
+    const ptNext = glide.el.getPointAtLength(Math.abs(sNext - s) > 0.8 ? sNext : clamp(s - (fwd ? 10 : -10), 0, glide.L));
+    let ang = Math.atan2(ptNext.y - pt.y, ptNext.x - pt.x) * 180 / Math.PI;
+    if (Math.abs(sNext - s) <= 0.8) ang += 180;
+
+    headG.setAttribute("transform", `translate(${pt.x} ${pt.y}) rotate(${ang})`);
+    [tail1, tail2, tail3].forEach((t, i) => {
+      t.style.strokeDashoffset = String(fwd ? -(s - T_TAIL[i]) : -s);
+    });
+    cometEl.style.opacity = String(smooth(clamp01(glide.t / 0.08)) * smooth(clamp01((1 - glide.t) / 0.08)));
+  }
+
+  function updateTrails(p) {
+    trailPaths.forEach((path, i) => {
+      const L = trailLengths[i] || 0;
+      let f = easeInOut(clamp01((p - i - X1) / (X2 - X1)));
+      if (state.jump) {
+        const j = state.jump;
+        if (i >= Math.min(j.from, j.to) && i < Math.max(j.from, j.to)) {
+          const jf = easeInOut(clamp01((j.f - X1) / (X2 - X1)));
+          f = j.to > j.from ? jf : 1 - jf;
+        }
+      }
+      path.style.strokeDashoffset = String(L * (1 - f));
+    });
+  }
+
+  function updateCardMorph(idx, openAmt, cam) {
+    if (idx < 0 || openAmt <= 0.002) {
+      cardLayerEl.style.visibility = "hidden";
+      cardLayerEl.classList.remove("is-live");
+      scrimEl.style.opacity = "0";
+      worldEl.style.filter = "";
+      return;
+    }
+
+    const id = order[idx];
+    if (activeCardId !== id) {
+      activeCardId = id;
+      renderCard(id);
+      const cell = cellEls[id];
+      if (cell) shellFaceEl.style.background = getComputedStyle(cell).backgroundColor;
+    }
+
+    const w = appEl.clientWidth, h = appEl.clientHeight;
+    const b = layout.boxes[id];
+    const tx = w / 2 - cam.x * cam.s;
+    const ty = h / 2 + Y_OFF - cam.y * cam.s;
+    const cellRect = {
+      left: b.x * cam.s + tx,
+      top: b.y * cam.s + ty,
+      width: b.w * cam.s,
+      height: b.h * cam.s
+    };
+
+    const e = backOut(openAmt);
+    cardShellEl.style.left = `${lerp(cellRect.left - cardTargetRect.left, 0, e)}px`;
+    cardShellEl.style.top = `${lerp(cellRect.top - cardTargetRect.top, 0, e)}px`;
+    cardShellEl.style.width = `${lerp(cellRect.width, cardTargetRect.width, e)}px`;
+    cardShellEl.style.height = `${lerp(cellRect.height, cardTargetRect.height, e)}px`;
+    cardShellEl.style.borderRadius = `${lerp(16 * cam.s, w < 640 ? 22 : 28, clamp01(openAmt * 1.3))}px`;
+
+    shellFaceEl.style.opacity = String(1 - clamp01((openAmt - 0.06) / 0.45));
+    cardContentEl.style.visibility = openAmt > 0.42 ? "visible" : "hidden";
+
+    const span = 0.28 / Math.max(1, revealEls.length - 1);
+    revealEls.forEach((el, k) => {
+      const r = clamp01((openAmt - 0.48 - k * span) / 0.22);
+      el.style.opacity = String(r);
+      el.style.transform = r < 1 ? `translateY(${(1 - r) * 14}px)` : "";
+    });
+
+    const stepOp = clamp01((openAmt - 0.78) / 0.22);
+    cardStepsEl.style.opacity = String(stepOp);
+    cardStepsEl.style.visibility = stepOp > 0 ? "visible" : "hidden";
+    cardStepsEl.style.transform = stepOp < 1 ? `translateY(${(1 - stepOp) * 10}px)` : "";
+
+    cardLayerEl.style.visibility = "visible";
+    cardLayerEl.classList.toggle("is-live", openAmt >= 0.96);
+
+    const scrimAmt = smooth(clamp01(openAmt));
+    scrimEl.style.opacity = String(scrimAmt);
+    const blurMax = appEl.dataset.theme === "light" ? 8 : 6;
+    worldEl.style.filter = scrimAmt > 0.01 ? `blur(${(blurMax * scrimAmt).toFixed(2)}px)` : "";
+  }
+
+  function renderFrame() {
+    const n = order.length;
+    const p = state.p;
+    let cam, focusIdx = -1, openAmt = 0, glide = null;
+
+    if (state.jump) {
+      const j = state.jump;
+      if (j.f < X1) {
+        focusIdx = j.from;
+        openAmt = 1 - clamp01((j.f - 0.04) / 0.24);
+        cam = camNode(order[j.from]);
+      } else if (j.f < X2) {
+        glide = { el: glidePathEl, L: j.L, t: (j.f - X1) / (X2 - X1), key: `jump-${j.from}-${j.to}`, from: j.from, to: j.to };
+        cam = camAlongGlide(glide);
+      } else {
+        focusIdx = j.to;
+        openAmt = clamp01((j.f - X2) / (1 - X2));
+        cam = camNode(order[j.to]);
+      }
+    } else if (p <= -1) {
+      cam = camOverview();
+    } else if (p < 0) {
+      const f = p + 1;
+      cam = camLerp(camOverview(), camNode(order[0]), easeInOut(clamp01(f / 0.62)));
+      focusIdx = 0;
+      openAmt = clamp01((f - 0.56) / 0.44);
+    } else if (p >= n - 1) {
+      const f = p - (n - 1);
+      focusIdx = n - 1;
+      openAmt = 1 - clamp01((f - 0.04) / 0.24);
+      cam = camLerp(camNode(order[n - 1]), camOverview(), easeInOut(clamp01((f - X1) / (1 - X1))));
+    } else {
+      const idx = Math.floor(p);
+      const frac = p - idx;
+      const seg = trailPaths[idx];
+      if (frac < X1 || !seg) {
+        focusIdx = idx;
+        openAmt = 1 - clamp01((frac - 0.04) / 0.24);
+        cam = camNode(order[idx]);
+      } else if (frac < X2) {
+        glide = { el: seg, L: trailLengths[idx], t: (frac - X1) / (X2 - X1), key: `seg-${mode}-${idx}`, from: idx, to: idx + 1 };
+        cam = camAlongGlide(glide);
+      } else {
+        focusIdx = idx + 1;
+        openAmt = clamp01((frac - X2) / (1 - X2));
+        cam = camNode(order[idx + 1]);
+      }
+    }
+
+    if (state.ov > 0) {
+      openAmt *= Math.max(0, 1 - state.ov * 2.2);
+      cam = camLerp(cam, camOverview(), easeInOut(state.ov));
+    }
+
+    const w = appEl.clientWidth, h = appEl.clientHeight;
+    const tx = w / 2 - cam.x * cam.s;
+    const ty = h / 2 + Y_OFF - cam.y * cam.s;
+    worldEl.style.transform = `translate3d(${tx}px, ${ty}px, 0) scale(${cam.s})`;
+    overlayEl.style.transform = `translate3d(${tx}px, ${ty}px, 0) scale(${cam.s})`;
+
+    updateComet(glide);
+    updateTrails(p);
+    updateCardMorph(focusIdx, openAmt, cam);
+
+    // Update UI indicators
+    const settled = Math.abs(p - Math.round(p)) < 0.01 ? Math.round(p) : -1;
+    const isOverview = p <= -0.9 && state.ov === 0 && !state.jump;
+    const isOutro = p >= n - 0.02 && !state.jump;
+
+    scrollHintEl.classList.toggle("is-visible", isOverview && !state.intro);
+    outroBoxEl.style.display = isOutro ? "flex" : "none";
+    overviewBtn.disabled = isOverview || openAmt < 0.5;
+
+    const activeIdx = focusIdx >= 0 ? focusIdx : settled;
+    Object.entries(cellEls).forEach(([id, el]) => el.classList.toggle("is-active", activeIdx >= 0 && order[activeIdx] === id));
+
+    const railTicks = tourRailEl.querySelectorAll(".tick");
+    railTicks.forEach((tk, i) => {
+      tk.classList.toggle("is-current", i === activeIdx);
+      tk.classList.toggle("is-visited", activeIdx >= 0 && i < activeIdx);
+    });
+  }
+
+  // =========================================================================
+  // 9. NAVIGATION ACTIONS & ANIMATION LOOP
+  // =========================================================================
+  let animTween = null;
+
+  function runTween(durMs, onUpdate, onDone) {
+    if (animTween) cancelAnimationFrame(animTween);
+    const start = performance.now();
+    const tick = now => {
+      const t = clamp01((now - start) / durMs);
+      onUpdate(t);
+      if (t < 1) {
+        animTween = requestAnimationFrame(tick);
+      } else {
+        animTween = null;
+        if (onDone) onDone();
+      }
+    };
+    animTween = requestAnimationFrame(tick);
+  }
+
+  function stepBy(delta) {
+    if (state.intro) return skipIntro();
+    if (state.mode === "anim") return;
+    if (state.ov > 0.5 && delta > 0) return flyBackIn();
+    const cur = clamp(Math.round(state.p), -1, order.length);
+    const next = clamp(cur + delta, -1, order.length);
+    if (next === cur) return;
+
+    state.mode = "anim";
+    state.pt = next;
+    state.dirS = Math.sign(delta) || 1;
+    const fromP = state.p;
+    const dur = Math.abs(next - fromP) * 1550;
+    runTween(dur, t => {
+      state.p = lerp(fromP, next, easeInOut(t));
+    }, () => {
+      state.p = next;
+      state.pt = next;
+      state.mode = "free";
+    });
+  }
+
+  function jumpTo(targetIdx) {
+    if (state.intro) skipIntro();
+    if (state.mode === "anim" || targetIdx < 0 || targetIdx >= order.length) return;
+    const cur = Math.round(state.p);
+    if (state.p <= -0.5 || state.p >= order.length - 0.5) {
+      state.mode = "anim";
+      const fromP = state.p <= -0.5 ? -1 : order.length;
+      if (targetIdx === 0 && fromP === -1) {
+        runTween(1450, t => { state.p = lerp(-1, 0, easeInOut(t)); }, () => { state.p = 0; state.pt = 0; state.mode = "free"; });
+      } else {
+        // Direct glide from overview into targetIdx
+        state.ov = 1;
+        state.p = targetIdx;
+        state.pt = targetIdx;
+        runTween(1350, t => { state.ov = 1 - t; }, () => { state.ov = 0; state.mode = "free"; });
+      }
+      return;
+    }
+
+    if (targetIdx === cur) return;
+    if (Math.abs(targetIdx - cur) === 1) return stepBy(targetIdx - cur);
+
+    const pts = routePoints(layout, order[cur], order[targetIdx]);
+    const d = roundedPath(pts, 14);
+    glidePathEl.setAttribute("d", d);
+    const L = glidePathEl.getTotalLength();
+    state.mode = "anim";
+    state.dirS = targetIdx > cur ? 1 : -1;
+    state.jump = { from: cur, to: targetIdx, f: 0, L };
+    runTween(Math.min(2400, 1450 + L * 0.35), t => {
+      state.jump.f = t;
+    }, () => {
+      state.jump = null;
+      state.p = targetIdx;
+      state.pt = targetIdx;
+      state.mode = "free";
+    });
+  }
+
+  function goOverview() {
+    if (state.intro || state.mode === "anim" || state.ov > 0) return;
+    if (state.p <= -0.5 || state.p >= order.length - 0.5) return;
+    state.mode = "anim";
+    runTween(1050, t => { state.ov = t; }, () => {
+      state.p = -1;
+      state.pt = -1;
+      state.ov = 0;
+      state.mode = "free";
+    });
+  }
+
+  function flyBackIn() {
+    if (state.mode === "anim" || state.ov < 0.5) return;
+    state.mode = "anim";
+    const startOv = state.ov;
+    runTween(1050, t => { state.ov = lerp(startOv, 0, t); }, () => {
+      state.ov = 0;
+      state.mode = "free";
+    });
+  }
+
+  function setRouteMode(newMode) {
+    if (newMode === mode || state.mode === "anim") return;
+    const curId = (state.p >= 0 && state.p < order.length) ? order[Math.round(state.p)] : null;
+    mode = newMode;
+    modeDfsBtn.setAttribute("aria-pressed", String(mode === "dfs"));
+    modeBfsBtn.setAttribute("aria-pressed", String(mode === "bfs"));
+    rebuildTrailsAndRail();
+    if (curId) {
+      const idx = order.indexOf(curId);
+      state.p = idx;
+      state.pt = idx;
+    } else {
+      state.p = -1;
+      state.pt = -1;
+    }
+    state.rendered = "";
+  }
+
+  // =========================================================================
+  // 10. INTRO DRAW-IN ANIMATION
+  // =========================================================================
+  let introTimer = null;
+
+  function playIntro() {
+    const r1 = [cellEls[ROOT_ID]];
+    const r2 = NODES[ROOT_ID].children.map(id => cellEls[id]);
+    const r3 = Object.values(NODES).filter(n => n.rank === 3).map(n => cellEls[n.id]);
+    const r2Edges = NODES[ROOT_ID].children.map(id => edgeEls[id]);
+    const r3Edges = Object.values(NODES).filter(n => n.rank === 3).map(n => edgeEls[n.id]);
+
+    [...r1, ...r2, ...r3].forEach(el => { el.style.opacity = "0"; el.style.transform = "translateY(14px) scale(0.92)"; });
+    [...r2Edges, ...r3Edges].forEach(p => {
+      const L = p.getTotalLength();
+      p.style.strokeDasharray = `${L} ${L}`;
+      p.style.strokeDashoffset = `${L}`;
+    });
+
+    const animGroup = (els, dur, stagger, delay, fn) => {
+      els.forEach((el, i) => {
+        const t0 = performance.now() + delay + i * stagger;
+        const step = now => {
+          if (!state.intro) return;
+          const t = clamp01((now - t0) / dur);
+          fn(el, t);
+          if (t < 1) requestAnimationFrame(step);
+        };
+        requestAnimationFrame(step);
+      });
+    };
+
+    animGroup(r1, 520, 0, 120, (el, t) => {
+      const e = backOut(t);
+      el.style.opacity = String(t);
+      el.style.transform = `translateY(${(1 - e) * 14}px) scale(${lerp(0.86, 1, e)})`;
+    });
+    animGroup(r2Edges, 450, 50, 380, (p, t) => {
+      const L = p.getTotalLength();
+      p.style.strokeDashoffset = String(L * (1 - easeInOut(t)));
+    });
+    animGroup(r2, 420, 65, 620, (el, t) => {
+      const e = backOut(t);
+      el.style.opacity = String(t);
+      el.style.transform = `translateY(${(1 - e) * 16}px) scale(${lerp(0.92, 1, e)})`;
+    });
+    animGroup(r3Edges, 360, 18, 920, (p, t) => {
+      const L = p.getTotalLength();
+      p.style.strokeDashoffset = String(L * (1 - easeInOut(t)));
+    });
+    animGroup(r3, 320, 22, 1080, (el, t) => {
+      const e = easeInOut(t);
+      el.style.opacity = String(t);
+      el.style.transform = `translateX(${(1 - e) * -10}px) scale(1)`;
+    });
+
+    introTimer = setTimeout(() => {
+      skipIntro();
+    }, 1780);
+  }
+
+  function skipIntro() {
+    if (!state.intro) return;
+    if (introTimer) clearTimeout(introTimer);
+    state.intro = false;
+    state.lastInput = performance.now();
+    Object.values(cellEls).forEach(el => { el.style.opacity = "1"; el.style.transform = ""; });
+    Object.values(edgeEls).forEach(p => { p.style.strokeDasharray = ""; p.style.strokeDashoffset = ""; });
+    state.rendered = "";
+  }
+
+  // =========================================================================
+  // 11. THEME TOGGLE (VIEW TRANSITION RIPPLE)
+  // =========================================================================
+  function updateThemeIcon() {
+    themeBtn.innerHTML = appEl.dataset.theme === "dark" ? ICONS.sun : ICONS.moon;
+  }
+  themeBtn.addEventListener("click", e => {
+    const next = appEl.dataset.theme === "dark" ? "light" : "dark";
+    const apply = () => {
+      appEl.dataset.theme = next;
+      updateThemeIcon();
+      state.rendered = "";
+    };
+    if (!document.startViewTransition) return apply();
+    const x = e.clientX || innerWidth - 60;
+    const y = e.clientY || 36;
+    const r = Math.hypot(Math.max(x, innerWidth - x), Math.max(y, innerHeight - y));
+    document.startViewTransition(apply).ready.then(() => {
+      document.documentElement.animate(
+        { clipPath: [`circle(0px at ${x}px ${y}px)`, `circle(${r}px at ${x}px ${y}px)`] },
+        { duration: 500, easing: "cubic-bezier(.4, 0, .2, 1)", pseudoElement: "::view-transition-new(root)" }
+      );
+    }).catch(() => {});
+  });
+
+  // =========================================================================
+  // 12. INPUT LISTENERS (WHEEL, KEYBOARD, TOUCH, BUTTONS)
+  // =========================================================================
+  let wheelCooldown = 0;
+  appEl.addEventListener("wheel", e => {
+    if (e.ctrlKey) return;
+    e.preventDefault();
+    const now = performance.now();
+    if (state.intro) return skipIntro();
+    if (now < wheelCooldown || state.mode !== "free" || state.jump) return;
+    if (state.ov > 0.5) {
+      if (e.deltaY > 0) flyBackIn();
+      wheelCooldown = now + 220;
+      return;
+    }
+    const dy = e.deltaMode === 1 ? e.deltaY * 16 : e.deltaY;
+    state.pt = clamp(state.pt + dy / 580, -1, order.length);
+    state.inputDir = Math.sign(dy);
+    state.lastInput = now;
+  }, { passive: false });
+
+  let touchStart = null;
+  appEl.addEventListener("touchstart", e => {
+    const t = e.touches[0];
+    touchStart = { x: t.clientX, y: t.clientY, pt: state.pt };
+  }, { passive: true });
+  appEl.addEventListener("touchmove", e => {
+    if (!touchStart || state.mode !== "free") return;
+    const dy = touchStart.y - e.touches[0].clientY;
+    if (Math.abs(dy) > 12) {
+      e.preventDefault();
+      state.pt = clamp(touchStart.pt + dy / 260, -1, order.length);
+      state.inputDir = Math.sign(dy);
+      state.lastInput = performance.now();
+    }
+  }, { passive: false });
+
+  window.addEventListener("keydown", e => {
+    if (e.key === "ArrowRight" || e.key === "ArrowDown" || e.key === "PageDown" || e.key === " ") {
+      e.preventDefault(); stepBy(1);
+    } else if (e.key === "ArrowLeft" || e.key === "ArrowUp" || e.key === "PageUp") {
+      e.preventDefault(); stepBy(-1);
+    } else if (e.key === "Escape") {
+      e.preventDefault(); goOverview();
+    } else if (e.key === "Home") {
+      e.preventDefault(); jumpTo(0);
+    } else if (e.key === "End") {
+      e.preventDefault(); jumpTo(order.length - 1);
+    }
+  });
+
+  modeDfsBtn.addEventListener("click", () => setRouteMode("dfs"));
+  modeBfsBtn.addEventListener("click", () => setRouteMode("bfs"));
+  overviewBtn.addEventListener("click", goOverview);
+  document.getElementById("replayBtn").addEventListener("click", () => {
+    state.p = -1; state.pt = -1; state.ov = 0; jumpTo(0);
+  });
+  document.getElementById("switchOutroBtn").addEventListener("click", () => {
+    setRouteMode(mode === "dfs" ? "bfs" : "dfs");
+    state.p = -1; state.pt = -1; state.ov = 0; jumpTo(0);
+  });
+  document.getElementById("treeOutroBtn").addEventListener("click", () => {
+    state.p = -1; state.pt = -1; state.ov = 0; state.rendered = "";
+  });
+
+  window.addEventListener("resize", () => {
+    if (activeCardId) {
+      fitCardToViewport();
+      const rect = cardFrameEl.getBoundingClientRect();
+      cardTargetRect = { left: rect.left, top: rect.top, width: rect.width, height: rect.height };
+    }
+    state.rendered = "";
+  });
+
+  // =========================================================================
+  // 13. MAIN RENDER TICKER
+  // =========================================================================
+  let lastT = performance.now();
+  function loop(now) {
+    const dt = Math.min(0.05, (now - lastT) / 1000);
+    lastT = now;
+
+    if (state.mode === "free" && !state.intro) {
+      if (now - state.lastInput > 160 && Math.abs(state.pt - Math.round(state.pt)) > 1e-4) {
+        const fl = Math.floor(state.pt);
+        const f = state.pt - fl;
+        const snap = (state.inputDir > 0 ? f > 0.28 : state.inputDir < 0 ? f > 0.72 : f >= 0.5) ? fl + 1 : fl;
+        state.pt = clamp(snap, -1, order.length);
+      }
+      const diff = state.pt - state.p;
+      if (Math.abs(diff) > 1e-4) {
+        const maxStep = 0.95 * dt;
+        state.p += clamp(diff * (1 - Math.exp(-dt / 0.2)), -maxStep, maxStep);
+      } else if (state.p !== state.pt) {
+        state.p = state.pt;
+        state.rendered = "";
+      }
+    }
+
+    const dp = state.p - state.prevP;
+    if (Math.abs(dp) > 1e-6) state.dirS += (Math.sign(dp) - state.dirS) * 0.25;
+    state.prevP = state.p;
+
+    const sig = `${state.p.toFixed(4)}|${state.ov.toFixed(4)}|${state.jump ? state.jump.f.toFixed(4) : "-"}|${state.mode}`;
+    if (sig !== state.rendered) {
+      state.rendered = sig;
+      renderFrame();
+    }
+    requestAnimationFrame(loop);
+  }
+
+  // Initialize
+  updateThemeIcon();
+  rebuildTrailsAndRail();
+  renderFrame();
+  playIntro();
+  requestAnimationFrame(loop);
+})();
+</script>
+</body>
+</html>
